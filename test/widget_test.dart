@@ -1,8 +1,14 @@
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:acis/main.dart';
+
+Finder findHugeIcon(List<List<dynamic>> iconData) {
+  return find.byWidgetPredicate(
+    (widget) => widget is HugeIcon && widget.icon == iconData,
+  );
+}
 
 void main() {
   testWidgets('E-Wallet Dashboard renders all sections and toggles balance', (
@@ -44,14 +50,14 @@ void main() {
     expect(find.text('Profile'), findsOneWidget);
 
     // Toggle balance visibility
-    await tester.tap(find.byIcon(FluentIcons.eye_off_20_regular));
+    await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEyeOff));
     await tester.pump();
     expect(find.text('••••••••'), findsOneWidget);
     expect(find.text('1.503.000'), findsNothing);
-    expect(find.byIcon(FluentIcons.eye_20_regular), findsOneWidget);
+    expect(findHugeIcon(HugeIcons.strokeRoundedEye), findsOneWidget);
 
     // Toggle back
-    await tester.tap(find.byIcon(FluentIcons.eye_20_regular));
+    await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEye));
     await tester.pump();
     expect(find.text('1.503.000'), findsOneWidget);
   });
@@ -180,15 +186,15 @@ void main() {
     expect(find.text('IDR 650.000'), findsOneWidget);
 
     // Toggle balance visibility for total & all 6 wallets
-    await tester.tap(find.byIcon(FluentIcons.eye_off_24_regular));
+    await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEyeOff));
     await tester.pump();
-    expect(find.byIcon(FluentIcons.eye_24_regular), findsOneWidget);
+    expect(findHugeIcon(HugeIcons.strokeRoundedEye), findsOneWidget);
     expect(find.text('24.253.000'), findsNothing);
     expect(find.text('•••••••'), findsOneWidget);
     expect(find.text('IDR •••••••'), findsNWidgets(6));
 
     // Toggle back
-    await tester.tap(find.byIcon(FluentIcons.eye_24_regular));
+    await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEye));
     await tester.pump();
     expect(find.text('24.253.000'), findsOneWidget);
     expect(find.text('IDR 1.503.000'), findsOneWidget);

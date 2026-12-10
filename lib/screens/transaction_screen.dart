@@ -1,4 +1,4 @@
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -274,8 +274,9 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                               ),
                             ],
                           ),
-                          child: const Icon(
-                            FluentIcons.arrow_download_24_regular,
+                          alignment: Alignment.center,
+                          child: const HugeIcon(
+                            icon: HugeIcons.strokeRoundedDownload01,
                             size: 20,
                             color: AppColors.textPrimary,
                           ),
@@ -367,8 +368,8 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
           ),
           prefixIcon: Padding(
             padding: EdgeInsets.only(left: 14, right: 8),
-            child: Icon(
-              FluentIcons.search_24_regular,
+            child: HugeIcon(
+              icon: HugeIcons.strokeRoundedSearch01,
               size: 19,
               color: AppColors.textMuted,
             ),
@@ -439,7 +440,7 @@ class _SummaryCard extends StatelessWidget {
     final stackSingle = screenWidth <= 340;
 
     final incomeBox = _SummaryBox(
-      icon: FluentIcons.arrow_down_left_24_regular,
+      icon: HugeIcons.strokeRoundedArrowDownLeft01,
       iconBg: const Color(0xFFEDF7F1),
       iconColor: AppColors.accentDarkGreen,
       label: 'Total Income',
@@ -448,7 +449,7 @@ class _SummaryCard extends StatelessWidget {
     );
 
     final expenseBox = _SummaryBox(
-      icon: FluentIcons.arrow_up_right_24_regular,
+      icon: HugeIcons.strokeRoundedArrowUpRight01,
       iconBg: AppColors.spendingBg,
       iconColor: AppColors.amountRed,
       label: 'Total Spending',
@@ -499,7 +500,7 @@ class _SummaryBox extends StatelessWidget {
     required this.valueSize,
   });
 
-  final IconData icon;
+  final List<List<dynamic>> icon;
   final Color iconBg;
   final Color iconColor;
   final String label;
@@ -524,7 +525,8 @@ class _SummaryBox extends StatelessWidget {
               color: iconBg,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 20, color: iconColor),
+            alignment: Alignment.center,
+            child: HugeIcon(icon: icon, size: 20, color: iconColor),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -840,8 +842,8 @@ class _TxHistoryTile extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
-          child: const Icon(
-            FluentIcons.wallet_credit_card_24_regular,
+          child: const HugeIcon(
+            icon: HugeIcons.strokeRoundedWallet02,
             size: 21,
             color: AppColors.accentOlive,
           ),
@@ -855,8 +857,8 @@ class _TxHistoryTile extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
-          child: const Icon(
-            FluentIcons.flash_24_regular,
+          child: const HugeIcon(
+            icon: HugeIcons.strokeRoundedFlash,
             size: 21,
             color: AppColors.savedIcon,
           ),

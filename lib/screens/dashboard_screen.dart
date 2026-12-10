@@ -1,4 +1,4 @@
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -360,8 +360,8 @@ class _HeaderBar extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    const Icon(
-                      FluentIcons.alert_24_regular,
+                    const HugeIcon(
+                      icon: HugeIcons.strokeRoundedNotification02,
                       size: 21,
                       color: AppColors.textPrimary,
                     ),

@@ -1,4 +1,4 @@
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -120,8 +120,8 @@ class RecentTransactionsSection extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 4),
-                          Icon(
-                            FluentIcons.arrow_right_16_regular,
+                          HugeIcon(
+                            icon: HugeIcons.strokeRoundedArrowRight01,
                             size: 15,
                             color: AppColors.accentDarkGreen,
                           ),

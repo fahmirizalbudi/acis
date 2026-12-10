@@ -1,4 +1,4 @@
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -15,7 +15,7 @@ class ProfileCategoryItem {
 
   final String name;
   final String type;
-  final IconData icon;
+  final List<List<dynamic>> icon;
   final Color bgColor;
   final Color fgColor;
 }
@@ -38,42 +38,42 @@ class ProfileView extends StatefulWidget {
     ProfileCategoryItem(
       name: 'Makanan',
       type: 'Pengeluaran',
-      icon: FluentIcons.food_24_regular,
+      icon: HugeIcons.strokeRoundedRestaurant01,
       bgColor: Color(0xFFFFF3EB),
       fgColor: Color(0xFFE66A22),
     ),
     ProfileCategoryItem(
       name: 'Transportasi',
       type: 'Pengeluaran',
-      icon: FluentIcons.vehicle_car_24_regular,
+      icon: HugeIcons.strokeRoundedCar01,
       bgColor: Color(0xFFEBF3FC),
       fgColor: Color(0xFF1C6DD0),
     ),
     ProfileCategoryItem(
       name: 'Tagihan',
       type: 'Pengeluaran',
-      icon: FluentIcons.receipt_24_regular,
+      icon: HugeIcons.strokeRoundedReceipt,
       bgColor: AppColors.spendingBg,
       fgColor: AppColors.spendingIcon,
     ),
     ProfileCategoryItem(
       name: 'Belanja',
       type: 'Pengeluaran',
-      icon: FluentIcons.shopping_bag_24_regular,
+      icon: HugeIcons.strokeRoundedShoppingBag01,
       bgColor: AppColors.savedBg,
       fgColor: AppColors.savedIcon,
     ),
     ProfileCategoryItem(
       name: 'Gaji',
       type: 'Pemasukan',
-      icon: FluentIcons.money_hand_24_regular,
+      icon: HugeIcons.strokeRoundedMoneyReceive01,
       bgColor: Color(0xFFEEF4E6),
       fgColor: AppColors.accentOlive,
     ),
     ProfileCategoryItem(
       name: 'Lainnya',
       type: 'Umum',
-      icon: FluentIcons.grid_24_regular,
+      icon: HugeIcons.strokeRoundedDashboardSquare01,
       bgColor: Color(0xFFF2F4F3),
       fgColor: AppColors.textQuickLabel,
     ),
@@ -192,8 +192,8 @@ class _ProfileViewState extends State<ProfileView> {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(
-                                      FluentIcons.add_24_regular,
+                                    HugeIcon(
+                                      icon: HugeIcons.strokeRoundedAdd01,
                                       size: 16,
                                       color: AppColors.accentDarkGreen,
                                     ),
@@ -383,8 +383,8 @@ class _ProfileHeaderCard extends StatelessWidget {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        FluentIcons.edit_24_regular,
+                      HugeIcon(
+                        icon: HugeIcons.strokeRoundedPencilEdit01,
                         size: 16,
                         color: AppColors.textPrimary,
                       ),
@@ -451,7 +451,7 @@ class _CategoryTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,
-                child: Icon(item.icon, size: 20, color: item.fgColor),
+                child: HugeIcon(icon: item.icon, size: 20, color: item.fgColor),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -541,8 +541,8 @@ class _BackupCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         alignment: Alignment.center,
-                        child: const Icon(
-                          FluentIcons.cloud_checkmark_24_regular,
+                        child: const HugeIcon(
+                          icon: HugeIcons.strokeRoundedCloudSavingDone01,
                           size: 22,
                           color: AppColors.accentOlive,
                         ),
@@ -622,8 +622,8 @@ class _BackupCard extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              FluentIcons.cloud_arrow_up_24_regular,
+                            HugeIcon(
+                              icon: HugeIcons.strokeRoundedCloudUpload,
                               size: 18,
                               color: AppColors.surfaceWhite,
                             ),
@@ -672,8 +672,8 @@ class _BackupCard extends StatelessWidget {
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(
-                            FluentIcons.arrow_download_24_regular,
+                          HugeIcon(
+                            icon: HugeIcons.strokeRoundedDownload01,
                             size: 18,
                             color: AppColors.textPrimary,
                           ),

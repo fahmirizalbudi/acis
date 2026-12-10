@@ -1,4 +1,4 @@
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -23,7 +23,7 @@ class ConnectedWalletItem {
   final Color badgeBgColor;
   final Color badgeFgColor;
   final String? badgeText;
-  final IconData? badgeIcon;
+  final List<List<dynamic>>? badgeIcon;
 }
 
 class WalletView extends StatefulWidget {
@@ -52,7 +52,7 @@ class WalletView extends StatefulWidget {
       type: 'E-Wallet',
       badgeBgColor: Color(0xFFEEF4E6),
       badgeFgColor: AppColors.accentOlive,
-      badgeIcon: FluentIcons.wallet_24_regular,
+      badgeIcon: HugeIcons.strokeRoundedWallet01,
     ),
     ConnectedWalletItem(
       name: 'SeaBank',
@@ -188,8 +188,9 @@ class _WalletViewState extends State<WalletView> {
                               ),
                             ],
                           ),
-                          child: const Icon(
-                            FluentIcons.more_horizontal_24_regular,
+                          alignment: Alignment.center,
+                          child: const HugeIcon(
+                            icon: HugeIcons.strokeRoundedMoreHorizontal,
                             size: 21,
                             color: AppColors.textPrimary,
                           ),
@@ -384,12 +385,14 @@ class _TotalCombinedBalanceCard extends StatelessWidget {
                     child: SizedBox(
                       width: 44,
                       height: 44,
-                      child: Icon(
-                        isHidden
-                            ? FluentIcons.eye_24_regular
-                            : FluentIcons.eye_off_24_regular,
-                        size: 18,
-                        color: const Color(0xFF4A504D),
+                      child: Center(
+                        child: HugeIcon(
+                          icon: isHidden
+                              ? HugeIcons.strokeRoundedEye
+                              : HugeIcons.strokeRoundedEyeOff,
+                          size: 18,
+                          color: const Color(0xFF4A504D),
+                        ),
                       ),
                     ),
                   ),
@@ -461,8 +464,8 @@ class _TotalCombinedBalanceCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            FluentIcons.add_24_regular,
+                          HugeIcon(
+                            icon: HugeIcons.strokeRoundedAdd01,
                             size: 16,
                             color: AppColors.surfaceWhite,
                           ),
@@ -538,8 +541,8 @@ class _WalletItemCard extends StatelessWidget {
                       ),
                       alignment: Alignment.center,
                       child: item.badgeIcon != null
-                          ? Icon(
-                              item.badgeIcon,
+                          ? HugeIcon(
+                              icon: item.badgeIcon!,
                               size: 22,
                               color: item.badgeFgColor,
                             )

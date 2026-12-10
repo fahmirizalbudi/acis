@@ -1,4 +1,4 @@
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -80,12 +80,14 @@ class BalanceCard extends StatelessWidget {
                     child: SizedBox(
                       width: 44,
                       height: 44,
-                      child: Icon(
-                        isBalanceHidden
-                            ? FluentIcons.eye_20_regular
-                            : FluentIcons.eye_off_20_regular,
-                        size: 18,
-                        color: const Color(0xFF4A504D),
+                      child: Center(
+                        child: HugeIcon(
+                          icon: isBalanceHidden
+                              ? HugeIcons.strokeRoundedEye
+                              : HugeIcons.strokeRoundedEyeOff,
+                          size: 18,
+                          color: const Color(0xFF4A504D),
+                        ),
                       ),
                     ),
                   ),
@@ -160,7 +162,7 @@ class BalanceCard extends StatelessWidget {
             builder: (context, constraints) {
               final stackSingleColumn = screenWidth <= 340;
               final spendingStat = _StatItem(
-                icon: FluentIcons.calendar_ltr_20_regular,
+                icon: HugeIcons.strokeRoundedCalendar03,
                 iconSize: 19,
                 iconBg: AppColors.spendingBg,
                 iconColor: AppColors.spendingIcon,
@@ -169,7 +171,7 @@ class BalanceCard extends StatelessWidget {
                 valueFontSize: statValueSize,
               );
               final savedStat = _StatItem(
-                icon: FluentIcons.savings_20_regular,
+                icon: HugeIcons.strokeRoundedPiggyBank,
                 iconSize: 20,
                 iconBg: AppColors.savedBg,
                 iconColor: AppColors.savedIcon,
@@ -250,7 +252,7 @@ class _StatItem extends StatelessWidget {
     required this.valueFontSize,
   });
 
-  final IconData icon;
+  final List<List<dynamic>> icon;
   final double iconSize;
   final Color iconBg;
   final Color iconColor;
@@ -269,7 +271,8 @@ class _StatItem extends StatelessWidget {
             color: iconBg,
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, size: iconSize, color: iconColor),
+          alignment: Alignment.center,
+          child: HugeIcon(icon: icon, size: iconSize, color: iconColor),
         ),
         const SizedBox(width: 10),
         Expanded(

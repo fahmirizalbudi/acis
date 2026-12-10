@@ -1,4 +1,4 @@
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -48,9 +48,7 @@ class WalletBottomNav extends StatelessWidget {
                   Expanded(
                     child: _NavItem(
                       label: 'Home',
-                      icon: selectedIndex == 0
-                          ? FluentIcons.home_24_filled
-                          : FluentIcons.home_24_regular,
+                      icon: HugeIcons.strokeRoundedHome01,
                       isActive: selectedIndex == 0,
                       onTap: () => onItemSelected(0),
                     ),
@@ -58,9 +56,7 @@ class WalletBottomNav extends StatelessWidget {
                   Expanded(
                     child: _NavItem(
                       label: 'Transaction',
-                      icon: selectedIndex == 1
-                          ? FluentIcons.arrow_swap_24_filled
-                          : FluentIcons.arrow_swap_24_regular,
+                      icon: HugeIcons.strokeRoundedArrowDataTransferHorizontal,
                       isActive: selectedIndex == 1,
                       onTap: () => onItemSelected(1),
                     ),
@@ -69,9 +65,7 @@ class WalletBottomNav extends StatelessWidget {
                   Expanded(
                     child: _NavItem(
                       label: 'Wallet',
-                      icon: selectedIndex == 2
-                          ? FluentIcons.wallet_24_filled
-                          : FluentIcons.wallet_24_regular,
+                      icon: HugeIcons.strokeRoundedWallet01,
                       isActive: selectedIndex == 2,
                       onTap: () => onItemSelected(2),
                     ),
@@ -79,9 +73,7 @@ class WalletBottomNav extends StatelessWidget {
                   Expanded(
                     child: _NavItem(
                       label: 'Profile',
-                      icon: selectedIndex == 3
-                          ? FluentIcons.person_circle_24_filled
-                          : FluentIcons.person_circle_24_regular,
+                      icon: HugeIcons.strokeRoundedUserCircle,
                       isActive: selectedIndex == 3,
                       onTap: () => onItemSelected(3),
                     ),
@@ -116,8 +108,9 @@ class WalletBottomNav extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: const Icon(
-                        FluentIcons.scan_dash_24_regular,
+                      alignment: Alignment.center,
+                      child: const HugeIcon(
+                        icon: HugeIcons.strokeRoundedQrCodeScan,
                         size: 26,
                         color: AppColors.scanIconDark,
                       ),
@@ -142,7 +135,7 @@ class _NavItem extends StatelessWidget {
   });
 
   final String label;
-  final IconData icon;
+  final List<List<dynamic>> icon;
   final bool isActive;
   final VoidCallback onTap;
 
@@ -174,7 +167,12 @@ class _NavItem extends StatelessWidget {
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 22, color: color),
+              HugeIcon(
+                icon: icon,
+                size: 22,
+                color: color,
+                strokeWidth: isActive ? 2.0 : 1.5,
+              ),
               const SizedBox(height: 4),
               Text(
                 label,

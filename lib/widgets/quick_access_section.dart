@@ -1,4 +1,4 @@
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -10,7 +10,7 @@ class QuickAccessItemData {
   });
 
   final String label;
-  final IconData icon;
+  final List<List<dynamic>> icon;
 }
 
 class QuickAccessSection extends StatelessWidget {
@@ -26,19 +26,19 @@ class QuickAccessSection extends StatelessWidget {
   static const List<QuickAccessItemData> items = [
     QuickAccessItemData(
       label: 'Send',
-      icon: FluentIcons.arrow_sync_circle_24_regular,
+      icon: HugeIcons.strokeRoundedMoneySend01,
     ),
     QuickAccessItemData(
       label: 'Receive',
-      icon: FluentIcons.arrow_download_24_regular,
+      icon: HugeIcons.strokeRoundedDownload04,
     ),
     QuickAccessItemData(
       label: 'Cash-out',
-      icon: FluentIcons.currency_dollar_euro_24_regular,
+      icon: HugeIcons.strokeRoundedDollarCircle,
     ),
     QuickAccessItemData(
       label: 'Pay Bills',
-      icon: FluentIcons.receipt_24_regular,
+      icon: HugeIcons.strokeRoundedReceipt,
     ),
   ];
 
@@ -148,8 +148,9 @@ class _QuickAccessTile extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: Icon(
-                  item.icon,
+                alignment: Alignment.center,
+                child: HugeIcon(
+                  icon: item.icon,
                   size: 23,
                   color: AppColors.textPrimary,
                 ),
