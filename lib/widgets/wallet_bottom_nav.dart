@@ -47,7 +47,7 @@ class WalletBottomNav extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _NavItem(
-                      label: 'Home',
+                      label: 'Beranda',
                       icon: HugeIcons.strokeRoundedHome01,
                       isActive: selectedIndex == 0,
                       onTap: () => onItemSelected(0),
@@ -55,7 +55,7 @@ class WalletBottomNav extends StatelessWidget {
                   ),
                   Expanded(
                     child: _NavItem(
-                      label: 'Transaction',
+                      label: 'Transaksi',
                       icon: HugeIcons.strokeRoundedArrowDataTransferHorizontal,
                       isActive: selectedIndex == 1,
                       onTap: () => onItemSelected(1),
@@ -64,7 +64,7 @@ class WalletBottomNav extends StatelessWidget {
                   const SizedBox(width: 72),
                   Expanded(
                     child: _NavItem(
-                      label: 'Wallet',
+                      label: 'Dompet',
                       icon: HugeIcons.strokeRoundedWallet01,
                       isActive: selectedIndex == 2,
                       onTap: () => onItemSelected(2),
@@ -72,7 +72,7 @@ class WalletBottomNav extends StatelessWidget {
                   ),
                   Expanded(
                     child: _NavItem(
-                      label: 'Profile',
+                      label: 'Profil',
                       icon: HugeIcons.strokeRoundedUserCircle,
                       isActive: selectedIndex == 3,
                       onTap: () => onItemSelected(3),

@@ -1,32 +1,8 @@
 import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/wallet_dummy_data.dart';
 import '../theme/app_theme.dart';
-import 'custom_marks.dart';
-
-enum TransactionAvatarType { initials, photo, amazonBrand }
-
-class TransactionItemData {
-  const TransactionItemData({
-    required this.name,
-    required this.timestamp,
-    required this.amount,
-    required this.status,
-    required this.isPositive,
-    required this.avatarType,
-    this.initials,
-    this.imageUrl,
-  });
-
-  final String name;
-  final String timestamp;
-  final String amount;
-  final String status;
-  final bool isPositive;
-  final TransactionAvatarType avatarType;
-  final String? initials;
-  final String? imageUrl;
-}
 
 class RecentTransactionsSection extends StatelessWidget {
   const RecentTransactionsSection({
@@ -38,43 +14,13 @@ class RecentTransactionsSection extends StatelessWidget {
 
   final double screenWidth;
   final VoidCallback onSeeAllTap;
-  final ValueChanged<TransactionItemData> onTransactionTap;
-
-  static const List<TransactionItemData> items = [
-    TransactionItemData(
-      name: 'Armando Broja',
-      timestamp: 'Aug 15, 2025 • 11:40 AM',
-      amount: '+\$350.00',
-      status: 'Receive',
-      isPositive: true,
-      avatarType: TransactionAvatarType.initials,
-      initials: 'AB',
-    ),
-    TransactionItemData(
-      name: 'Amanda G.',
-      timestamp: 'Aug 15, 2025 • 11:55 AM',
-      amount: '-\$100.00',
-      status: 'Paid',
-      isPositive: false,
-      avatarType: TransactionAvatarType.photo,
-      initials: 'AG',
-      imageUrl:
-          'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80',
-    ),
-    TransactionItemData(
-      name: 'Amazon Shopping',
-      timestamp: 'Aug 15, 2025 • 1:30 PM',
-      amount: '-\$96.00',
-      status: 'Paid',
-      isPositive: false,
-      avatarType: TransactionAvatarType.amazonBrand,
-    ),
-  ];
+  final ValueChanged<WalletTransactionData> onTransactionTap;
 
   @override
   Widget build(BuildContext context) {
     final isDesktop = screenWidth >= 960;
     final titleSize = (screenWidth * 0.038).clamp(15.0, 17.0);
+    final recentItems = WalletDummyData.transactions.take(3).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,7 +32,7 @@ class RecentTransactionsSection extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Recent Transaction',
+                  'Transaksi Terbaru',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -112,7 +58,7 @@ class RecentTransactionsSection extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'See All',
+                            'Lihat Semua',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -137,13 +83,13 @@ class RecentTransactionsSection extends StatelessWidget {
         if (isDesktop)
           Row(
             children: [
-              for (var i = 0; i < items.length; i++) ...[
+              for (var i = 0; i < recentItems.length; i++) ...[
                 if (i > 0) const SizedBox(width: 14),
                 Expanded(
                   child: _TransactionTile(
-                    item: items[i],
+                    item: recentItems[i],
                     isDesktopCard: true,
-                    onTap: () => onTransactionTap(items[i]),
+                    onTap: () => onTransactionTap(recentItems[i]),
                   ),
                 ),
               ],
@@ -152,12 +98,12 @@ class RecentTransactionsSection extends StatelessWidget {
         else
           Column(
             children: [
-              for (var i = 0; i < items.length; i++) ...[
+              for (var i = 0; i < recentItems.length; i++) ...[
                 if (i > 0) const SizedBox(height: 10),
                 _TransactionTile(
-                  item: items[i],
+                  item: recentItems[i],
                   isDesktopCard: false,
-                  onTap: () => onTransactionTap(items[i]),
+                  onTap: () => onTransactionTap(recentItems[i]),
                 ),
               ],
             ],
@@ -174,12 +120,14 @@ class _TransactionTile extends StatelessWidget {
     required this.onTap,
   });
 
-  final TransactionItemData item;
+  final WalletTransactionData item;
   final bool isDesktopCard;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final category = WalletDummyData.categoryById(item.categoryId);
+
     return Material(
       color: isDesktopCard ? AppColors.surfaceWhite : Colors.transparent,
       borderRadius: BorderRadius.circular(14),
@@ -205,7 +153,20 @@ class _TransactionTile extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    _buildAvatar(),
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: category.bgColor,
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: HugeIcon(
+                        icon: category.icon,
+                        size: 20,
+                        color: category.fgColor,
+                      ),
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -213,7 +174,7 @@ class _TransactionTile extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            item.name,
+                            item.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -224,7 +185,7 @@ class _TransactionTile extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            item.timestamp,
+                            '${item.timeLabel} – ${category.name}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -245,11 +206,11 @@ class _TransactionTile extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    item.amount,
+                    item.formattedAmount,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: item.isPositive
+                      color: item.isIncome
                           ? AppColors.textPrimary
                           : AppColors.amountRed,
                     ),
@@ -270,47 +231,5 @@ class _TransactionTile extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  Widget _buildAvatar() {
-    switch (item.avatarType) {
-      case TransactionAvatarType.initials:
-        return Container(
-          width: 44,
-          height: 44,
-          decoration: const BoxDecoration(
-            color: AppColors.initialsAvatarBg,
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            item.initials ?? '',
-            style: const TextStyle(
-              color: AppColors.surfaceWhite,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        );
-      case TransactionAvatarType.photo:
-        return NetworkOrInitialsAvatar(
-          imageUrl: item.imageUrl ?? '',
-          initials: item.initials ?? '',
-          size: 44,
-          backgroundColor: const Color(0xFFECEFEE),
-        );
-      case TransactionAvatarType.amazonBrand:
-        return Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: AppColors.surfaceWhite,
-            shape: BoxShape.circle,
-            border: Border.all(color: const Color(0xFFEEF0EF), width: 1),
-          ),
-          alignment: Alignment.center,
-          child: const AmazonLogoMark(size: 24),
-        );
-    }
   }
 }

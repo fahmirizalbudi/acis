@@ -1,30 +1,11 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:idn_finlogos/idn_finlogos.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/wallet_dummy_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/custom_marks.dart';
-
-class ConnectedWalletItem {
-  const ConnectedWalletItem({
-    required this.name,
-    required this.accountMasked,
-    required this.amount,
-    required this.type,
-    required this.badgeBgColor,
-    required this.badgeFgColor,
-    this.badgeText,
-    this.badgeIcon,
-  });
-
-  final String name;
-  final String accountMasked;
-  final String amount;
-  final String type;
-  final Color badgeBgColor;
-  final Color badgeFgColor;
-  final String? badgeText;
-  final List<List<dynamic>>? badgeIcon;
-}
 
 class WalletView extends StatefulWidget {
   const WalletView({
@@ -42,64 +23,7 @@ class WalletView extends StatefulWidget {
   final bool isDesktop;
   final VoidCallback onSettingsTap;
   final VoidCallback onLinkAccountTap;
-  final ValueChanged<ConnectedWalletItem> onWalletTap;
-
-  static const List<ConnectedWalletItem> wallets = [
-    ConnectedWalletItem(
-      name: 'Main Wallet',
-      accountMasked: 'Primary Balance • •••• 0812',
-      amount: '1.503.000',
-      type: 'E-Wallet',
-      badgeBgColor: Color(0xFFEEF4E6),
-      badgeFgColor: AppColors.accentOlive,
-      badgeIcon: HugeIcons.strokeRoundedWallet01,
-    ),
-    ConnectedWalletItem(
-      name: 'SeaBank',
-      accountMasked: '•••• •••• 7741',
-      amount: '6.450.000',
-      type: 'Digital Bank',
-      badgeBgColor: Color(0xFFFFF3EB),
-      badgeFgColor: Color(0xFFF05A22),
-      badgeText: 'Sea',
-    ),
-    ConnectedWalletItem(
-      name: 'Bank Central Asia',
-      accountMasked: '•••• •••• 3920',
-      amount: '9.800.000',
-      type: 'Bank Account',
-      badgeBgColor: Color(0xFFEBF3FC),
-      badgeFgColor: Color(0xFF005BAA),
-      badgeText: 'BCA',
-    ),
-    ConnectedWalletItem(
-      name: 'Bank Mandiri',
-      accountMasked: '•••• •••• 5108',
-      amount: '4.200.000',
-      type: 'Bank Account',
-      badgeBgColor: Color(0xFFFDF8E7),
-      badgeFgColor: Color(0xFF003D79),
-      badgeText: 'MDR',
-    ),
-    ConnectedWalletItem(
-      name: 'Bank Jago',
-      accountMasked: '•••• •••• 8824',
-      amount: '1.650.000',
-      type: 'Digital Bank',
-      badgeBgColor: Color(0xFFFEF6E6),
-      badgeFgColor: Color(0xFFC97A00),
-      badgeText: 'Jago',
-    ),
-    ConnectedWalletItem(
-      name: 'GoPay',
-      accountMasked: '0812 •••• 9940',
-      amount: '650.000',
-      type: 'E-Wallet',
-      badgeBgColor: Color(0xFFEAF7FB),
-      badgeFgColor: Color(0xFF00880D),
-      badgeText: 'GP',
-    ),
-  ];
+  final ValueChanged<ConnectedWalletData> onWalletTap;
 
   @override
   State<WalletView> createState() => _WalletViewState();
@@ -149,7 +73,7 @@ class _WalletViewState extends State<WalletView> {
                 children: [
                   Expanded(
                     child: Text(
-                      'My Wallet',
+                      'Dompet Saya',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -163,7 +87,7 @@ class _WalletViewState extends State<WalletView> {
                   const SizedBox(width: 12),
                   Semantics(
                     button: true,
-                    label: 'Wallet Settings',
+                    label: 'Pengaturan Dompet',
                     child: Material(
                       color: AppColors.surfaceWhite,
                       shape: CircleBorder(
@@ -227,7 +151,7 @@ class _WalletViewState extends State<WalletView> {
                       children: [
                         Expanded(
                           child: Text(
-                            'Connected Wallets',
+                            'Akun Terhubung',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -238,9 +162,9 @@ class _WalletViewState extends State<WalletView> {
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Text(
-                          '6 Accounts',
-                          style: TextStyle(
+                        Text(
+                          '${WalletDummyData.wallets.length} Akun',
+                          style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                             color: AppColors.textSecondary,
@@ -263,7 +187,7 @@ class _WalletViewState extends State<WalletView> {
   Widget _buildWalletsGrid(double screenWidth) {
     final isTwoColumn = screenWidth >= 640;
     final gap = isTwoColumn ? 14.0 : 12.0;
-    const wallets = WalletView.wallets;
+    const wallets = WalletDummyData.wallets;
 
     if (!isTwoColumn) {
       return Column(
@@ -363,7 +287,7 @@ class _TotalCombinedBalanceCard extends StatelessWidget {
                     IndonesianFlagIcon(size: 18),
                     SizedBox(width: 8),
                     Text(
-                      'Indonesian IDR',
+                      'Rupiah Indonesia',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
@@ -375,7 +299,7 @@ class _TotalCombinedBalanceCard extends StatelessWidget {
               ),
               Semantics(
                 button: true,
-                label: 'Toggle Balance Visibility',
+                label: 'Sembunyikan atau Tampilkan Saldo',
                 child: Material(
                   color: AppColors.pillBg,
                   shape: const CircleBorder(),
@@ -402,7 +326,7 @@ class _TotalCombinedBalanceCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const Text(
-            'Total Combined Balance',
+            'Total Saldo Gabungan',
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w500,
@@ -421,7 +345,7 @@ class _TotalCombinedBalanceCard extends StatelessWidget {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      'IDR',
+                      'Rp',
                       style: TextStyle(
                         fontSize: codeSize,
                         fontWeight: FontWeight.w500,
@@ -431,7 +355,11 @@ class _TotalCombinedBalanceCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        isHidden ? '•••••••' : '24.253.000',
+                        isHidden
+                            ? '•••••••'
+                            : WalletDummyData.formatIdr(
+                                WalletDummyData.totalCombinedBalance,
+                              ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -471,7 +399,7 @@ class _TotalCombinedBalanceCard extends StatelessWidget {
                           ),
                           SizedBox(width: 6),
                           Text(
-                            'Link Account',
+                            'Tambah Akun',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -499,12 +427,14 @@ class _WalletItemCard extends StatelessWidget {
     required this.onTap,
   });
 
-  final ConnectedWalletItem item;
+  final ConnectedWalletData item;
   final bool isHidden;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final logo = IdnFinLogos.get(item.logoSlug);
+
     return Material(
       color: AppColors.surfaceWhite,
       borderRadius: BorderRadius.circular(18),
@@ -532,29 +462,24 @@ class _WalletItemCard extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(
-                        color: item.badgeBgColor,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      alignment: Alignment.center,
-                      child: item.badgeIcon != null
-                          ? HugeIcon(
-                              icon: item.badgeIcon!,
-                              size: 22,
-                              color: item.badgeFgColor,
-                            )
-                          : Text(
-                              item.badgeText ?? '',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -0.26,
-                                color: item.badgeFgColor,
+                    SizedBox(
+                      width: 54,
+                      height: 44,
+                      child: Center(
+                        child: logo != null
+                            ? SvgPicture.asset(
+                                logo.assetPath,
+                                width: 52,
+                                height: 42,
+                                fit: BoxFit.contain,
+                                semanticsLabel: logo.name,
+                              )
+                            : const HugeIcon(
+                                icon: HugeIcons.strokeRoundedWallet01,
+                                size: 30,
+                                color: AppColors.accentOlive,
                               ),
-                            ),
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -595,7 +520,7 @@ class _WalletItemCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'IDR ${isHidden ? '•••••••' : item.amount}',
+                    'Rp ${isHidden ? '•••••••' : item.formattedBalance}',
                     style: const TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,

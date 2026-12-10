@@ -1,24 +1,9 @@
 import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/wallet_dummy_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/custom_marks.dart';
-
-class ProfileCategoryItem {
-  const ProfileCategoryItem({
-    required this.name,
-    required this.type,
-    required this.icon,
-    required this.bgColor,
-    required this.fgColor,
-  });
-
-  final String name;
-  final String type;
-  final List<List<dynamic>> icon;
-  final Color bgColor;
-  final Color fgColor;
-}
 
 class ProfileView extends StatefulWidget {
   const ProfileView({
@@ -33,51 +18,6 @@ class ProfileView extends StatefulWidget {
   final double topInset;
   final bool isDesktop;
   final ValueChanged<String> onFeedback;
-
-  static const List<ProfileCategoryItem> categories = [
-    ProfileCategoryItem(
-      name: 'Makanan',
-      type: 'Pengeluaran',
-      icon: HugeIcons.strokeRoundedRestaurant01,
-      bgColor: Color(0xFFFFF3EB),
-      fgColor: Color(0xFFE66A22),
-    ),
-    ProfileCategoryItem(
-      name: 'Transportasi',
-      type: 'Pengeluaran',
-      icon: HugeIcons.strokeRoundedCar01,
-      bgColor: Color(0xFFEBF3FC),
-      fgColor: Color(0xFF1C6DD0),
-    ),
-    ProfileCategoryItem(
-      name: 'Tagihan',
-      type: 'Pengeluaran',
-      icon: HugeIcons.strokeRoundedReceipt,
-      bgColor: AppColors.spendingBg,
-      fgColor: AppColors.spendingIcon,
-    ),
-    ProfileCategoryItem(
-      name: 'Belanja',
-      type: 'Pengeluaran',
-      icon: HugeIcons.strokeRoundedShoppingBag01,
-      bgColor: AppColors.savedBg,
-      fgColor: AppColors.savedIcon,
-    ),
-    ProfileCategoryItem(
-      name: 'Gaji',
-      type: 'Pemasukan',
-      icon: HugeIcons.strokeRoundedMoneyReceive01,
-      bgColor: Color(0xFFEEF4E6),
-      fgColor: AppColors.accentOlive,
-    ),
-    ProfileCategoryItem(
-      name: 'Lainnya',
-      type: 'Umum',
-      icon: HugeIcons.strokeRoundedDashboardSquare01,
-      bgColor: Color(0xFFF2F4F3),
-      fgColor: AppColors.textQuickLabel,
-    ),
-  ];
 
   @override
   State<ProfileView> createState() => _ProfileViewState();
@@ -137,7 +77,7 @@ class _ProfileViewState extends State<ProfileView> {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    'Profile',
+                    'Profil',
                     style: TextStyle(
                       fontSize: titleSize,
                       fontWeight: FontWeight.w700,
@@ -220,7 +160,7 @@ class _ProfileViewState extends State<ProfileView> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Text(
-                      'Backup Data',
+                      'Cadangan Data',
                       style: TextStyle(
                         fontSize: sectionTitleSize,
                         fontWeight: FontWeight.w700,
@@ -248,7 +188,7 @@ class _ProfileViewState extends State<ProfileView> {
   Widget _buildCategoryGrid(double screenWidth) {
     final columns = screenWidth >= 640 ? 3 : 2;
     final gap = screenWidth >= 640 ? 14.0 : 12.0;
-    const categories = ProfileView.categories;
+    const categories = WalletDummyData.categories;
 
     final rows = <Widget>[];
     for (var i = 0; i < categories.length; i += columns) {
@@ -290,6 +230,7 @@ class _ProfileHeaderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final padding = (screenWidth * 0.04).clamp(18.0, 24.0);
     final nameSize = (screenWidth * 0.042).clamp(16.0, 18.0);
+    const user = WalletDummyData.userProfile;
 
     return Container(
       padding: EdgeInsets.all(padding),
@@ -319,10 +260,9 @@ class _ProfileHeaderCard extends StatelessWidget {
                       width: 2,
                     ),
                   ),
-                  child: const NetworkOrInitialsAvatar(
-                    imageUrl:
-                        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
-                    initials: 'ZA',
+                  child: NetworkOrInitialsAvatar(
+                    imageUrl: user.avatarUrl,
+                    initials: user.initials,
                     size: 56,
                   ),
                 ),
@@ -333,7 +273,7 @@ class _ProfileHeaderCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Zachary Alpiana',
+                        user.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -343,11 +283,11 @@ class _ProfileHeaderCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 3),
-                      const Text(
-                        'zachary.alpiana@email.com',
+                      Text(
+                        user.email,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
                           color: AppColors.textSecondary,
@@ -390,7 +330,7 @@ class _ProfileHeaderCard extends StatelessWidget {
                       ),
                       SizedBox(width: 6),
                       Text(
-                        'Edit',
+                        'Ubah',
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
@@ -415,7 +355,7 @@ class _CategoryTile extends StatelessWidget {
     required this.onTap,
   });
 
-  final ProfileCategoryItem item;
+  final CategoryData item;
   final VoidCallback onTap;
 
   @override
@@ -630,7 +570,7 @@ class _BackupCard extends StatelessWidget {
                             SizedBox(width: 6),
                             Flexible(
                               child: Text(
-                                'Backup Sekarang',
+                                'Cadangkan Sekarang',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(

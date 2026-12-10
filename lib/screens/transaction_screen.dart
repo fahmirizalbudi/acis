@@ -1,44 +1,10 @@
 import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/wallet_dummy_data.dart';
 import '../theme/app_theme.dart';
-import '../widgets/custom_marks.dart';
 
 enum TxFilterType { all, income, expense }
-
-enum TxHistoryAvatarType {
-  initials,
-  photo,
-  amazonBrand,
-  topupIcon,
-  billIcon,
-}
-
-class TxHistoryItem {
-  const TxHistoryItem({
-    required this.name,
-    required this.searchKeywords,
-    required this.subtitle,
-    required this.amount,
-    required this.status,
-    required this.isIncome,
-    required this.avatarType,
-    this.initials,
-    this.initialsBgColor,
-    this.imageUrl,
-  });
-
-  final String name;
-  final String searchKeywords;
-  final String subtitle;
-  final String amount;
-  final String status;
-  final bool isIncome;
-  final TxHistoryAvatarType avatarType;
-  final String? initials;
-  final Color? initialsBgColor;
-  final String? imageUrl;
-}
 
 class TxHistoryGroup {
   const TxHistoryGroup({
@@ -47,7 +13,7 @@ class TxHistoryGroup {
   });
 
   final String dateLabel;
-  final List<TxHistoryItem> items;
+  final List<WalletTransactionData> items;
 }
 
 class TransactionHistoryView extends StatefulWidget {
@@ -64,81 +30,7 @@ class TransactionHistoryView extends StatefulWidget {
   final double topInset;
   final bool isDesktop;
   final VoidCallback onDownloadTap;
-  final ValueChanged<TxHistoryItem> onTransactionTap;
-
-  static const List<TxHistoryGroup> groups = [
-    TxHistoryGroup(
-      dateLabel: 'Today • Aug 15, 2025',
-      items: [
-        TxHistoryItem(
-          name: 'Armando Broja',
-          searchKeywords: 'armando broja transfer receive',
-          subtitle: '11:40 AM • Transfer',
-          amount: '+\$350.00',
-          status: 'Receive',
-          isIncome: true,
-          avatarType: TxHistoryAvatarType.initials,
-          initials: 'AB',
-          initialsBgColor: AppColors.initialsAvatarBg,
-        ),
-        TxHistoryItem(
-          name: 'Amanda G.',
-          searchKeywords: 'amanda g. send money paid',
-          subtitle: '11:55 AM • Send Money',
-          amount: '-\$100.00',
-          status: 'Paid',
-          isIncome: false,
-          avatarType: TxHistoryAvatarType.photo,
-          initials: 'AG',
-          imageUrl:
-              'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80',
-        ),
-        TxHistoryItem(
-          name: 'Amazon Shopping',
-          searchKeywords: 'amazon shopping e-commerce paid',
-          subtitle: '1:30 PM • E-Commerce',
-          amount: '-\$96.00',
-          status: 'Paid',
-          isIncome: false,
-          avatarType: TxHistoryAvatarType.amazonBrand,
-        ),
-      ],
-    ),
-    TxHistoryGroup(
-      dateLabel: 'Yesterday • Aug 14, 2025',
-      items: [
-        TxHistoryItem(
-          name: 'BCA Virtual Account',
-          searchKeywords: 'bca virtual account top up receive',
-          subtitle: '04:15 PM • Top Up',
-          amount: '+\$900.00',
-          status: 'Receive',
-          isIncome: true,
-          avatarType: TxHistoryAvatarType.topupIcon,
-        ),
-        TxHistoryItem(
-          name: 'PLN Electricity Bill',
-          searchKeywords: 'pln electricity bill pay bills paid',
-          subtitle: '09:20 AM • Pay Bills',
-          amount: '-\$145.00',
-          status: 'Paid',
-          isIncome: false,
-          avatarType: TxHistoryAvatarType.billIcon,
-        ),
-        TxHistoryItem(
-          name: 'Starbucks Reserve',
-          searchKeywords: 'starbucks coffee reserve qris payment paid',
-          subtitle: '08:05 AM • QRIS Payment',
-          amount: '-\$145.00',
-          status: 'Paid',
-          isIncome: false,
-          avatarType: TxHistoryAvatarType.initials,
-          initials: 'SB',
-          initialsBgColor: AppColors.accentDarkGreen,
-        ),
-      ],
-    ),
-  ];
+  final ValueChanged<WalletTransactionData> onTransactionTap;
 
   @override
   State<TransactionHistoryView> createState() => _TransactionHistoryViewState();
@@ -148,6 +40,8 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   TxFilterType _activeFilter = TxFilterType.all;
+  int? _selectedMonth;
+  int? _selectedYear;
   String _searchQuery = '';
   bool _isSearchFocused = false;
 
@@ -168,29 +62,40 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
     super.dispose();
   }
 
-  List<TxHistoryGroup> _filteredGroups() {
+  List<WalletTransactionData> _periodTransactions() {
+    return WalletDummyData.transactions.where((tx) {
+      final matchesMonth =
+          _selectedMonth == null || tx.month == _selectedMonth;
+      final matchesYear = _selectedYear == null || tx.year == _selectedYear;
+      return matchesMonth && matchesYear;
+    }).toList();
+  }
+
+  List<TxHistoryGroup> _filteredGroups(
+    List<WalletTransactionData> periodTransactions,
+  ) {
     final query = _searchQuery.trim().toLowerCase();
-    final result = <TxHistoryGroup>[];
+    final groupedMap = <String, List<WalletTransactionData>>{};
 
-    for (final group in TransactionHistoryView.groups) {
-      final matched = group.items.where((item) {
-        final matchesType = switch (_activeFilter) {
-          TxFilterType.all => true,
-          TxFilterType.income => item.isIncome,
-          TxFilterType.expense => !item.isIncome,
-        };
-        final matchesQuery = query.isEmpty ||
-            item.name.toLowerCase().contains(query) ||
-            item.searchKeywords.contains(query);
-        return matchesType && matchesQuery;
-      }).toList();
+    for (final tx in periodTransactions) {
+      final matchesType = switch (_activeFilter) {
+        TxFilterType.all => true,
+        TxFilterType.income => tx.isIncome,
+        TxFilterType.expense => !tx.isIncome,
+      };
+      final category = WalletDummyData.categoryById(tx.categoryId);
+      final matchesQuery = query.isEmpty ||
+          tx.title.toLowerCase().contains(query) ||
+          category.name.toLowerCase().contains(query);
 
-      if (matched.isNotEmpty) {
-        result.add(TxHistoryGroup(dateLabel: group.dateLabel, items: matched));
+      if (matchesType && matchesQuery) {
+        groupedMap.putIfAbsent(tx.dateGroup, () => []).add(tx);
       }
     }
 
-    return result;
+    return groupedMap.entries
+        .map((e) => TxHistoryGroup(dateLabel: e.key, items: e.value))
+        .toList();
   }
 
   @override
@@ -204,7 +109,14 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
     final sectionGap = (screenWidth * 0.035).clamp(18.0, 24.0);
     final titleSize = (screenWidth * 0.045).clamp(18.0, 22.0);
 
-    final filteredGroups = _filteredGroups();
+    final periodTx = _periodTransactions();
+    final totalIncome = periodTx
+        .where((t) => t.isIncome)
+        .fold(0, (sum, t) => sum + t.amountValue);
+    final totalSpending = periodTx
+        .where((t) => !t.isIncome)
+        .fold(0, (sum, t) => sum + t.amountValue);
+    final filteredGroups = _filteredGroups(periodTx);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -235,7 +147,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Transaction History',
+                      'Riwayat Transaksi',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -249,7 +161,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                   const SizedBox(width: 12),
                   Semantics(
                     button: true,
-                    label: 'Download Statement',
+                    label: 'Unduh Mutasi',
                     child: Material(
                       color: AppColors.surfaceWhite,
                       shape: CircleBorder(
@@ -297,7 +209,11 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _SummaryCard(screenWidth: screenWidth),
+                  _SummaryCard(
+                    screenWidth: screenWidth,
+                    totalIncome: totalIncome,
+                    totalSpending: totalSpending,
+                  ),
                   SizedBox(height: sectionGap),
                   _buildControls(screenWidth),
                   SizedBox(height: sectionGap),
@@ -308,7 +224,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                         horizontal: 16,
                       ),
                       child: Text(
-                        'No transactions match your filter.',
+                        'Tidak ada transaksi yang sesuai filter.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13.5,
@@ -336,14 +252,19 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
   }
 
   Widget _buildControls(double screenWidth) {
+    final availableYears = WalletDummyData.transactions
+        .map((t) => t.year)
+        .toSet()
+        .toList()
+      ..sort((a, b) => b.compareTo(a));
+
     final searchField = Container(
       constraints: widget.isDesktop
           ? const BoxConstraints(maxWidth: 340, minHeight: 46)
           : const BoxConstraints(minHeight: 46),
       decoration: BoxDecoration(
-        color: _isSearchFocused
-            ? AppColors.surfaceWhite
-            : AppColors.quickBoxBg,
+        color:
+            _isSearchFocused ? AppColors.surfaceWhite : AppColors.quickBoxBg,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
           color: _isSearchFocused
@@ -361,7 +282,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
           color: AppColors.textPrimary,
         ),
         decoration: const InputDecoration(
-          hintText: 'Search name or merchant...',
+          hintText: 'Cari nama atau kategori...',
           hintStyle: TextStyle(
             fontSize: 13.5,
             color: AppColors.textMuted,
@@ -386,19 +307,19 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
       child: Row(
         children: [
           _FilterPill(
-            label: 'All',
+            label: 'Semua',
             isActive: _activeFilter == TxFilterType.all,
             onTap: () => setState(() => _activeFilter = TxFilterType.all),
           ),
           const SizedBox(width: 8),
           _FilterPill(
-            label: 'Income',
+            label: 'Pemasukan',
             isActive: _activeFilter == TxFilterType.income,
             onTap: () => setState(() => _activeFilter = TxFilterType.income),
           ),
           const SizedBox(width: 8),
           _FilterPill(
-            label: 'Expense',
+            label: 'Pengeluaran',
             isActive: _activeFilter == TxFilterType.expense,
             onTap: () => setState(() => _activeFilter = TxFilterType.expense),
           ),
@@ -406,13 +327,76 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
       ),
     );
 
+    final periodFilters = Row(
+      children: [
+        Expanded(
+          child: _PeriodDropdownPill<int>(
+            label: _selectedMonth == null
+                ? 'Semua Bulan'
+                : WalletDummyData.monthNames[_selectedMonth]!,
+            isActive: _selectedMonth != null,
+            items: [
+              const PopupMenuItem<int>(
+                value: 0,
+                child: Text('Semua Bulan'),
+              ),
+              for (final entry in WalletDummyData.monthNames.entries)
+                PopupMenuItem<int>(
+                  value: entry.key,
+                  child: Text(entry.value),
+                ),
+            ],
+            onSelected: (value) =>
+                setState(() => _selectedMonth = value == 0 ? null : value),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _PeriodDropdownPill<int>(
+            label: _selectedYear == null
+                ? 'Semua Tahun'
+                : _selectedYear.toString(),
+            isActive: _selectedYear != null,
+            items: [
+              const PopupMenuItem<int>(
+                value: 0,
+                child: Text('Semua Tahun'),
+              ),
+              for (final year in availableYears)
+                PopupMenuItem<int>(
+                  value: year,
+                  child: Text(year.toString()),
+                ),
+            ],
+            onSelected: (value) =>
+                setState(() => _selectedYear = value == 0 ? null : value),
+          ),
+        ),
+      ],
+    );
+
     if (widget.isDesktop) {
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: Align(alignment: Alignment.centerLeft, child: searchField)),
-          const SizedBox(width: 16),
-          filterPills,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: searchField,
+                ),
+              ),
+              const SizedBox(width: 16),
+              filterPills,
+            ],
+          ),
+          const SizedBox(height: 12),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 340),
+            child: periodFilters,
+          ),
         ],
       );
     }
@@ -422,6 +406,8 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
       children: [
         searchField,
         const SizedBox(height: 12),
+        periodFilters,
+        const SizedBox(height: 12),
         filterPills,
       ],
     );
@@ -429,33 +415,20 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
 }
 
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.screenWidth});
+  const _SummaryCard({
+    required this.screenWidth,
+    required this.totalIncome,
+    required this.totalSpending,
+  });
 
   final double screenWidth;
+  final int totalIncome;
+  final int totalSpending;
 
   @override
   Widget build(BuildContext context) {
     final padding = (screenWidth * 0.04).clamp(16.0, 22.0);
     final valueSize = (screenWidth * 0.036).clamp(13.5, 15.5);
-    final stackSingle = screenWidth <= 340;
-
-    final incomeBox = _SummaryBox(
-      icon: HugeIcons.strokeRoundedArrowDownLeft01,
-      iconBg: const Color(0xFFEDF7F1),
-      iconColor: AppColors.accentDarkGreen,
-      label: 'Total Income',
-      value: '+\$1,250.00',
-      valueSize: valueSize,
-    );
-
-    final expenseBox = _SummaryBox(
-      icon: HugeIcons.strokeRoundedArrowUpRight01,
-      iconBg: AppColors.spendingBg,
-      iconColor: AppColors.amountRed,
-      label: 'Total Spending',
-      value: '-\$486.00',
-      valueSize: valueSize,
-    );
 
     return Container(
       padding: EdgeInsets.all(padding),
@@ -471,21 +444,27 @@ class _SummaryCard extends StatelessWidget {
           ),
         ],
       ),
-      child: stackSingle
-          ? Column(
-              children: [
-                incomeBox,
-                const SizedBox(height: 14),
-                expenseBox,
-              ],
-            )
-          : Row(
-              children: [
-                Expanded(child: incomeBox),
-                const SizedBox(width: 14),
-                Expanded(child: expenseBox),
-              ],
-            ),
+      child: Column(
+        children: [
+          _SummaryBox(
+            icon: HugeIcons.strokeRoundedArrowDownLeft01,
+            iconBg: const Color(0xFFEDF7F1),
+            iconColor: AppColors.accentDarkGreen,
+            label: 'Total Pemasukan',
+            value: '+Rp ${WalletDummyData.formatIdr(totalIncome)}',
+            valueSize: valueSize,
+          ),
+          const SizedBox(height: 12),
+          _SummaryBox(
+            icon: HugeIcons.strokeRoundedArrowUpRight01,
+            iconBg: AppColors.spendingBg,
+            iconColor: AppColors.amountRed,
+            label: 'Total Pengeluaran',
+            value: '-Rp ${WalletDummyData.formatIdr(totalSpending)}',
+            valueSize: valueSize,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -562,6 +541,83 @@ class _SummaryBox extends StatelessWidget {
   }
 }
 
+class _PeriodDropdownPill<T> extends StatelessWidget {
+  const _PeriodDropdownPill({
+    required this.label,
+    required this.isActive,
+    required this.items,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool isActive;
+  final List<PopupMenuEntry<T>> items;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<T>(
+      onSelected: onSelected,
+      itemBuilder: (context) => items,
+      color: AppColors.surfaceWhite,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: isActive ? const Color(0xFFEEF4E6) : AppColors.surfaceWhite,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: isActive ? AppColors.accentOlive : const Color(0xFFEAEDEB),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  HugeIcon(
+                    icon: HugeIcons.strokeRoundedCalendar03,
+                    size: 16,
+                    color: isActive
+                        ? AppColors.accentOlive
+                        : AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: isActive
+                            ? AppColors.accentOlive
+                            : AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            HugeIcon(
+              icon: HugeIcons.strokeRoundedArrowDown01,
+              size: 16,
+              color:
+                  isActive ? AppColors.accentOlive : AppColors.textSecondary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _FilterPill extends StatelessWidget {
   const _FilterPill({
     required this.label,
@@ -617,7 +673,7 @@ class _TransactionGroupSection extends StatelessWidget {
 
   final TxHistoryGroup group;
   final double screenWidth;
-  final ValueChanged<TxHistoryItem> onTransactionTap;
+  final ValueChanged<WalletTransactionData> onTransactionTap;
 
   @override
   Widget build(BuildContext context) {
@@ -696,12 +752,14 @@ class _TxHistoryTile extends StatelessWidget {
     required this.onTap,
   });
 
-  final TxHistoryItem item;
+  final WalletTransactionData item;
   final bool isCard;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final category = WalletDummyData.categoryById(item.categoryId);
+
     return Material(
       color: isCard ? AppColors.surfaceWhite : Colors.transparent,
       borderRadius: BorderRadius.circular(14),
@@ -727,7 +785,20 @@ class _TxHistoryTile extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    _buildAvatar(),
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: category.bgColor,
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: HugeIcon(
+                        icon: category.icon,
+                        size: 20,
+                        color: category.fgColor,
+                      ),
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -735,7 +806,7 @@ class _TxHistoryTile extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            item.name,
+                            item.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -746,7 +817,7 @@ class _TxHistoryTile extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            item.subtitle,
+                            '${item.timeLabel} – ${category.name}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -767,7 +838,7 @@ class _TxHistoryTile extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    item.amount,
+                    item.formattedAmount,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
@@ -792,77 +863,5 @@ class _TxHistoryTile extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  Widget _buildAvatar() {
-    switch (item.avatarType) {
-      case TxHistoryAvatarType.initials:
-        return Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: item.initialsBgColor ?? AppColors.initialsAvatarBg,
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            item.initials ?? '',
-            style: const TextStyle(
-              color: AppColors.surfaceWhite,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        );
-      case TxHistoryAvatarType.photo:
-        return NetworkOrInitialsAvatar(
-          imageUrl: item.imageUrl ?? '',
-          initials: item.initials ?? '',
-          size: 44,
-          backgroundColor: const Color(0xFFECEFEE),
-        );
-      case TxHistoryAvatarType.amazonBrand:
-        return Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: AppColors.surfaceWhite,
-            shape: BoxShape.circle,
-            border: Border.all(color: const Color(0xFFEEF0EF), width: 1),
-          ),
-          alignment: Alignment.center,
-          child: const AmazonLogoMark(size: 24),
-        );
-      case TxHistoryAvatarType.topupIcon:
-        return Container(
-          width: 44,
-          height: 44,
-          decoration: const BoxDecoration(
-            color: Color(0xFFEEF4E6),
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: const HugeIcon(
-            icon: HugeIcons.strokeRoundedWallet02,
-            size: 21,
-            color: AppColors.accentOlive,
-          ),
-        );
-      case TxHistoryAvatarType.billIcon:
-        return Container(
-          width: 44,
-          height: 44,
-          decoration: const BoxDecoration(
-            color: AppColors.savedBg,
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: const HugeIcon(
-            icon: HugeIcons.strokeRoundedFlash,
-            size: 21,
-            color: AppColors.savedIcon,
-          ),
-        );
-    }
   }
 }

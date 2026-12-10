@@ -1,6 +1,7 @@
 import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/wallet_dummy_data.dart';
 import '../theme/app_theme.dart';
 import 'custom_marks.dart';
 
@@ -58,7 +59,7 @@ class BalanceCard extends StatelessWidget {
                     IndonesianFlagIcon(size: 18),
                     SizedBox(width: 8),
                     Text(
-                      'Indonesian IDR',
+                      'Rupiah Indonesia',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
@@ -70,7 +71,7 @@ class BalanceCard extends StatelessWidget {
               ),
               Semantics(
                 button: true,
-                label: 'Toggle Balance Visibility',
+                label: 'Sembunyikan atau Tampilkan Saldo',
                 child: Material(
                   color: AppColors.pillBg,
                   shape: const CircleBorder(),
@@ -97,7 +98,7 @@ class BalanceCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const Text(
-            'Available Balance',
+            'Saldo Tersedia',
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w500,
@@ -125,7 +126,7 @@ class BalanceCard extends StatelessWidget {
                         textBaseline: TextBaseline.alphabetic,
                         children: [
                           Text(
-                            'IDR',
+                            'Rp',
                             style: TextStyle(
                               fontSize: codeSize,
                               fontWeight: FontWeight.w500,
@@ -135,7 +136,11 @@ class BalanceCard extends StatelessWidget {
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
-                              isBalanceHidden ? '••••••••' : '1.503.000',
+                              isBalanceHidden
+                                  ? '••••••••'
+                                  : WalletDummyData.formatIdr(
+                                      WalletDummyData.availableMainBalance,
+                                    ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -166,8 +171,9 @@ class BalanceCard extends StatelessWidget {
                 iconSize: 19,
                 iconBg: AppColors.spendingBg,
                 iconColor: AppColors.spendingIcon,
-                label: 'Monthly Spending',
-                value: 'IDR 4.000.000',
+                label: 'Pengeluaran Bulanan',
+                value:
+                    'Rp ${WalletDummyData.formatIdr(WalletDummyData.monthlySpending)}',
                 valueFontSize: statValueSize,
               );
               final savedStat = _StatItem(
@@ -175,8 +181,9 @@ class BalanceCard extends StatelessWidget {
                 iconSize: 20,
                 iconBg: AppColors.savedBg,
                 iconColor: AppColors.savedIcon,
-                label: 'Saved',
-                value: 'IDR 2.000.000',
+                label: 'Tersimpan',
+                value:
+                    'Rp ${WalletDummyData.formatIdr(WalletDummyData.totalSaved)}',
                 valueFontSize: statValueSize,
               );
 
@@ -226,7 +233,7 @@ class _TopUpButton extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             child: Center(
               child: Text(
-                'Top up',
+                'Isi Saldo',
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,

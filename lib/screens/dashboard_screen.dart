@@ -1,6 +1,7 @@
 import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/wallet_dummy_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/balance_card.dart';
 import '../widgets/custom_marks.dart';
@@ -79,7 +80,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           onDownloadTap: () =>
                               _showActionFeedback('Mengunduh mutasi transaksi'),
                           onTransactionTap: (tx) => _showActionFeedback(
-                            '${tx.name}: ${tx.amount} (${tx.status})',
+                            '${tx.title}: ${tx.formattedAmount} (${tx.status})',
                           ),
                         ),
                       2 => WalletView(
@@ -87,11 +88,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           topInset: isDesktop ? 0 : topInset,
                           isDesktop: isDesktop,
                           onSettingsTap: () =>
-                              _showActionFeedback('Pengaturan Wallet'),
+                              _showActionFeedback('Pengaturan Dompet'),
                           onLinkAccountTap: () =>
-                              _showActionFeedback('Tautkan akun baru'),
+                              _showActionFeedback('Tambah akun baru'),
                           onWalletTap: (wallet) => _showActionFeedback(
-                            '${wallet.name}: IDR ${wallet.amount}',
+                            '${wallet.name}: Rp ${wallet.formattedBalance}',
                           ),
                         ),
                       3 => ProfileView(
@@ -205,7 +206,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       onToggleVisibility: () {
         setState(() => _isBalanceHidden = !_isBalanceHidden);
       },
-      onTopUpTap: () => _showActionFeedback('Top up saldo'),
+      onTopUpTap: () => _showActionFeedback('Isi saldo'),
       cardPadding: cardPadding,
       screenWidth: screenWidth,
     );
@@ -218,8 +219,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final recentTx = RecentTransactionsSection(
       screenWidth: screenWidth,
       onSeeAllTap: () => setState(() => _selectedNavIndex = 1),
-      onTransactionTap: (tx) =>
-          _showActionFeedback('${tx.name}: ${tx.amount} (${tx.status})'),
+      onTransactionTap: (tx) => _showActionFeedback(
+        '${tx.title}: ${tx.formattedAmount} (${tx.status})',
+      ),
     );
 
     if (isDesktop) {
@@ -284,6 +286,7 @@ class _HeaderBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final welcomeSize = (screenWidth * 0.03).clamp(12.0, 13.0);
     final nameSize = (screenWidth * 0.042).clamp(16.0, 19.0);
+    const user = WalletDummyData.userProfile;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -291,10 +294,9 @@ class _HeaderBar extends StatelessWidget {
         Expanded(
           child: Row(
             children: [
-              const NetworkOrInitialsAvatar(
-                imageUrl:
-                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
-                initials: 'ZA',
+              NetworkOrInitialsAvatar(
+                imageUrl: user.avatarUrl,
+                initials: user.initials,
                 size: 46,
               ),
               const SizedBox(width: 12),
@@ -304,7 +306,7 @@ class _HeaderBar extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Welcome Back',
+                      'Selamat Datang',
                       style: TextStyle(
                         fontSize: welcomeSize,
                         fontWeight: FontWeight.w500,
@@ -313,7 +315,7 @@ class _HeaderBar extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Zachary Alpiana 👋',
+                      '${user.name} 👋',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -332,7 +334,7 @@ class _HeaderBar extends StatelessWidget {
         const SizedBox(width: 12),
         Semantics(
           button: true,
-          label: 'Notifications',
+          label: 'Notifikasi',
           child: Material(
             color: AppColors.surfaceWhite,
             shape: CircleBorder(

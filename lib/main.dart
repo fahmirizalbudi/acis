@@ -21,7 +21,7 @@ class EWalletApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'E-Wallet Dashboard - Zachary Alpiana',
+      title: 'Dompet Digital - Zachary Alpiana',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       home: const DashboardScreen(),

@@ -25,19 +25,19 @@ class QuickAccessSection extends StatelessWidget {
 
   static const List<QuickAccessItemData> items = [
     QuickAccessItemData(
-      label: 'Send',
+      label: 'Kirim',
       icon: HugeIcons.strokeRoundedMoneySend01,
     ),
     QuickAccessItemData(
-      label: 'Receive',
+      label: 'Terima',
       icon: HugeIcons.strokeRoundedDownload04,
     ),
     QuickAccessItemData(
-      label: 'Cash-out',
+      label: 'Tarik Tunai',
       icon: HugeIcons.strokeRoundedDollarCircle,
     ),
     QuickAccessItemData(
-      label: 'Pay Bills',
+      label: 'Bayar Tagihan',
       icon: HugeIcons.strokeRoundedReceipt,
     ),
   ];
@@ -56,7 +56,7 @@ class QuickAccessSection extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: 14),
           child: Text(
-            'Quick Access',
+            'Akses Cepat',
             style: TextStyle(
               fontSize: titleSize,
               fontWeight: FontWeight.w700,
