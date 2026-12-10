@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Wallet Dashboard - Zachary Alpiana</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Iconify Script untuk memuat Microsoft Fluent UI System Icons secara presisi -->
+  <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+  <style>
+    :root {
+      --bg-outer: #f4f6f5;
+      --bg-app: #ffffff;
+      --bg-header-tint: #eef3f0;
+      --surface-white: #ffffff;
+      --text-primary: #141715;
+      --text-secondary: #757b78;
+      --text-muted: #8e9491;
+      --accent-olive: #5d7334;
+      --accent-olive-hover: #4f622c;
+      --accent-dark-green: #165134;
+      --accent-lime: #c4f078;
+      --amount-red: #d94141;
+      --border-light: #edf0ee;
+      --shadow-card: 0 12px 32px rgba(20, 23, 21, 0.045);
+      --shadow-nav: 0 -4px 20px rgba(20, 23, 21, 0.035);
+      --nav-height: 74px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      overflow-x: hidden;
+      scroll-padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 16px) + 24px);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* Container utama responsif: penuh di mobile, mengalir rapi di tablet & desktop */
+    .app-container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      min-height: 100dvh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 16px) + 28px);
+    }
+
+    /* Latar belakang hijau lembut bagian atas */
+    .top-backdrop {
+      background: linear-gradient(180deg, #ecf1ee 0%, #f1f5f3 100%);
+      padding: clamp(18px, 4vw, 28px) clamp(16px, 4vw, 32px) clamp(124px, 18vw, 148px) clamp(16px, 4vw, 32px);
+    }
+
+    /* Header Profile & Notification */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      overflow: hidden;
+      background-color: #1d5c57;
+      flex-shrink: 0;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .greeting-text {
+      min-width: 0;
+    }
+
+    .greeting-text p {
+      font-size: clamp(12px, 3vw, 13px);
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .greeting-text h1 {
+      font-size: clamp(16px, 4.2vw, 19px);
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Tap target minimal 44x44px */
+    .notif-btn {
+      min-width: 44px;
+      min-height: 44px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--surface-white);
+      border: 1px solid rgba(20, 23, 21, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      color: var(--text-primary);
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .notif-btn:active {
+      transform: scale(0.94);
+      background-color: #f3f5f4;
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 11px;
+      right: 12px;
+      width: 6px;
+      height: 6px;
+      background-color: #e04848;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+      z-index: 2;
+    }
+
+    /* Main Content Wrapper */
+    .main-content {
+      padding: 0 clamp(16px, 4vw, 32px);
+      margin-top: clamp(-108px, -15vw, -124px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(20px, 4vw, 28px);
+    }
+
+    /* Balance Card */
+    .balance-card {
+      background-color: var(--surface-white);
+      border-radius: 22px;
+      padding: clamp(16px, 4vw, 24px);
+      box-shadow: 0 10px 30px rgba(20, 23, 21, 0.06);
+      border: 1px solid #f2f4f3;
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .currency-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #f7f8f7;
+      padding: 7px 14px 7px 9px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #363b38;
+    }
+
+    .flag-id {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #e6e8e7;
+      flex-shrink: 0;
+    }
+
+    .flag-id .red {
+      height: 50%;
+      background-color: #e02424;
+    }
+
+    .flag-id .white {
+      height: 50%;
+      background-color: #ffffff;
+    }
+
+    /* Tap target minimal 44x44px */
+    .eye-toggle {
+      min-width: 44px;
+      min-height: 44px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: #f7f8f7;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4a504d;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .eye-toggle:active {
+      transform: scale(0.93);
+      background-color: #eceeed;
+    }
+
+    .balance-label {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .balance-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .balance-amount {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .balance-amount .currency-code {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .balance-amount .nominal {
+      font-size: clamp(23px, 6.2vw, 30px);
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      word-break: break-word;
+    }
+
+    /* Tap target minimal 44px tinggi */
+    .btn-topup {
+      min-height: 44px;
+      background-color: var(--accent-olive);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn-topup:hover {
+      background-color: var(--accent-olive-hover);
+    }
+
+    .btn-topup:active {
+      transform: scale(0.96);
+    }
+
+    /* Card Stats Footer - reflow ke 1 kolom di layar sangat sempit (<340px) */
+    .card-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+    @media (max-width: 340px) {
+      .card-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .stat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stat-icon.spending {
+      background-color: #fdf4f4;
+      color: #d64545;
+    }
+
+    .stat-icon.saved {
+      background-color: #f4f2fd;
+      color: #6b5ce7;
+    }
+
+    .stat-details {
+      min-width: 0;
+    }
+
+    .stat-details span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .stat-details strong {
+      display: block;
+      font-size: clamp(12px, 3.2vw, 13px);
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Section Title */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: clamp(15px, 3.8vw, 17px);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Tap target minimal 44px tinggi */
+    .see-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 44px;
+      padding: 0 6px;
+      margin-right: -6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-dark-green);
+      text-decoration: none;
+      border-radius: 8px;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .see-all:active {
+      background-color: #eef5f1;
+      transform: scale(0.97);
+    }
+
+    /* Quick Access Grid - reflow 2 kolom di layar ekstra sempit, 4 kolom normal */
+    .quick-access-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(8px, 2.5vw, 16px);
+    }
+
+    @media (max-width: 330px) {
+      .quick-access-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .quick-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 82px;
+      text-decoration: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-radius: 18px;
+      transition: transform 0.12s ease;
+    }
+
+    .quick-item:active {
+      transform: scale(0.95);
+    }
+
+    .quick-icon-box {
+      width: 100%;
+      min-height: 56px;
+      height: 58px;
+      background-color: #fbfcfb;
+      border: 1px solid #f0f2f1;
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(20, 23, 21, 0.02);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .quick-item:hover .quick-icon-box {
+      transform: translateY(-2px);
+      background-color: #f4f7f5;
+    }
+
+    .quick-item:active .quick-icon-box {
+      background-color: #ebf0ed;
+    }
+
+    .quick-item span {
+      font-size: 12px;
+      font-weight: 500;
+      color: #5b615e;
+      text-align: center;
+    }
+
+    /* Recent Transactions */
+    .transaction-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .transaction-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 60px;
+      padding: 6px 8px;
+      margin: 0 -8px;
+      border-radius: 14px;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+      cursor: pointer;
+    }
+
+    .transaction-item:hover {
+      background-color: #f8faf9;
+    }
+
+    .transaction-item:active {
+      background-color: #f0f4f2;
+      transform: scale(0.99);
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .tx-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .tx-avatar.initials {
+      background-color: #161d1a;
+      color: #ffffff;
+    }
+
+    .tx-avatar.photo {
+      background-color: #ecefee;
+    }
+
+    .tx-avatar.photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tx-avatar.brand {
+      background-color: #ffffff;
+      border: 1px solid #eef0ef;
+    }
+
+    .tx-info {
+      min-width: 0;
+    }
+
+    .tx-info h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-info p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .tx-amount.positive {
+      color: var(--text-primary);
+    }
+
+    .tx-amount.negative {
+      color: var(--amount-red);
+    }
+
+    .tx-status {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Bottom Navigation Bar - Safe Area & Full Width Reflow */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 1040px;
+      background-color: var(--surface-white);
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding: 0 8px env(safe-area-inset-bottom, 0px) 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 72px 1fr 1fr;
+      align-items: center;
+      box-shadow: var(--shadow-nav);
+      border-top: 1px solid #f0f2f1;
+      z-index: 50;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      color: #6b716e;
+      font-size: 11px;
+      font-weight: 500;
+      min-height: 48px;
+      height: 100%;
+      position: relative;
+      transition: color 0.15s ease, transform 0.12s ease;
+    }
+
+    .nav-item:active {
+      transform: scale(0.94);
+    }
+
+    .nav-item.active {
+      color: var(--accent-dark-green);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 3px;
+      background-color: var(--accent-dark-green);
+      border-radius: 0 0 4px 4px;
+    }
+
+    /* Floating Center Scan Button */
+    .scan-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      height: 100%;
+    }
+
+    .scan-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background-color: var(--accent-lime);
+      border: 4px solid var(--bg-app);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #162211;
+      position: absolute;
+      top: -22px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(164, 214, 78, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .scan-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .scan-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* State Menengah: Tablet (640px ke atas) - Mencegah stretched single-column */
+    @media (min-width: 640px) {
+      .main-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+
+      .balance-card {
+        grid-column: 1 / -1;
+      }
+
+      .quick-access-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* State Lebar: Desktop / Small Laptop (960px ke atas) */
+    @media (min-width: 960px) {
+      body {
+        background-color: var(--bg-outer);
+        padding: 24px 0 96px 0;
+      }
+
+      .app-container {
+        min-height: auto;
+        border-radius: 28px;
+        box-shadow: 0 16px 48px rgba(20, 23, 21, 0.06);
+        padding-bottom: 36px;
+      }
+
+      .top-backdrop {
+        border-radius: 28px 28px 0 0;
+      }
+
+      .main-content {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 24px;
+      }
+
+      .balance-card {
+        grid-column: 1 / 2;
+      }
+
+      .quick-access-section {
+        grid-column: 2 / 3;
+        background: #fbfcfb;
+        border: 1px solid #f0f2f1;
+        border-radius: 22px;
+        padding: 20px;
+      }
+
+      .recent-tx-section {
+        grid-column: 1 / -1;
+      }
+
+      .transaction-list {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .transaction-item {
+        margin: 0;
+        padding: 14px;
+        border: 1px solid #f0f2f1;
+        background: #ffffff;
+      }
+    }
+
+    /* Penyesuaian agar iconify selalu rata tengah sempurna */
+    iconify-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Top Section -->
+    <div class="top-backdrop">
+      <header class="header">
+        <div class="user-info">
+          <div class="avatar">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Zachary Alpiana" />
+          </div>
+          <div class="greeting-text">
+            <p>Welcome Back</p>
+            <h1>Zachary Alpiana <span>👋</span></h1>
+          </div>
+        </div>
+
+        <button class="notif-btn" aria-label="Notifications">
+          <span class="notif-dot"></span>
+          <!-- Microsoft Fluent Icon: Alert Regular -->
+          <iconify-icon icon="fluent:alert-24-regular" width="21" height="21"></iconify-icon>
+        </button>
+      </header>
+    </div>
+
+    <!-- Main Body -->
+    <main class="main-content">
+      <!-- Balance Card -->
+      <section class="balance-card">
+        <div class="card-top-row">
+          <div class="currency-pill">
+            <div class="flag-id">
+              <div class="red"></div>
+              <div class="white"></div>
+            </div>
+            <span>Indonesian IDR</span>
+          </div>
+
+          <button class="eye-toggle" id="toggleBalanceBtn" aria-label="Toggle Balance Visibility">
+            <!-- Microsoft Fluent Icon: Eye Off Regular -->
+            <iconify-icon id="eyeIcon" icon="fluent:eye-off-20-regular" width="18" height="18"></iconify-icon>
+          </button>
+        </div>
+
+        <p class="balance-label">Available Balance</p>
+        <div class="balance-row">
+          <div class="balance-amount">
+            <span class="currency-code">IDR</span>
+            <span class="nominal" id="balanceNominal" data-value="1.503.000">1.503.000</span>
+          </div>
+          <button class="btn-topup">Top up</button>
+        </div>
+
+        <div class="card-stats">
+          <div class="stat-item">
+            <div class="stat-icon spending">
+              <!-- Microsoft Fluent Icon: Calendar Ltr Regular -->
+              <iconify-icon icon="fluent:calendar-ltr-20-regular" width="19" height="19"></iconify-icon>
+            </div>
+            <div class="stat-details">
+              <span>Monthly Spending</span>
+              <strong>IDR 4.000.000</strong>
+            </div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-icon saved">
+              <!-- Microsoft Fluent Icon: Savings Regular -->
+              <iconify-icon icon="fluent:savings-20-regular" width="20" height="20"></iconify-icon>
+            </div>
+            <div class="stat-details">
+              <span>Saved</span>
+              <strong>IDR 2.000.000</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Access -->
+      <section class="quick-access-section">
+        <div class="section-header">
+          <h2 class="section-title">Quick Access</h2>
+        </div>
+
+        <div class="quick-access-grid">
+          <a href="#" class="quick-item">
+            <div class="quick-icon-box">
+              <!-- Microsoft Fluent Icon: Money Hand / Arrow Up Right -->
+              <iconify-icon icon="fluent:arrow-sync-circle-24-regular" width="23" height="23"></iconify-icon>
+            </div>
+            <span>Send</span>
+          </a>
+
+          <a href="#" class="quick-item">
+            <div class="quick-icon-box">
+              <!-- Microsoft Fluent Icon: Arrow Download / Receive -->
+              <iconify-icon icon="fluent:arrow-box-down-24-regular" width="23" height="23"></iconify-icon>
+            </div>
+            <span>Receive</span>
+          </a>
+
+          <a href="#" class="quick-item">
+            <div class="quick-icon-box">
+              <!-- Microsoft Fluent Icon: Money / Cash-out -->
+              <iconify-icon icon="fluent:currency-dollar-euro-24-regular" width="23" height="23"></iconify-icon>
+            </div>
+            <span>Cash-out</span>
+          </a>
+
+          <a href="#" class="quick-item">
+            <div class="quick-icon-box">
+              <!-- Microsoft Fluent Icon: Receipt Regular -->
+              <iconify-icon icon="fluent:receipt-24-regular" width="23" height="23"></iconify-icon>
+            </div>
+            <span>Pay Bills</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Recent Transaction -->
+      <section class="recent-tx-section">
+        <div class="section-header">
+          <h2 class="section-title">Recent Transaction</h2>
+          <a href="#" class="see-all">
+            See All
+            <!-- Microsoft Fluent Icon: Arrow Right -->
+            <iconify-icon icon="fluent:arrow-right-16-regular" width="15" height="15"></iconify-icon>
+          </a>
+        </div>
+
+        <div class="transaction-list">
+          <!-- Item 1 -->
+          <div class="transaction-item">
+            <div class="tx-left">
+              <div class="tx-avatar initials">AB</div>
+              <div class="tx-info">
+                <h4>Armando Broja</h4>
+                <p>Aug 15, 2025 • 11:40 AM</p>
+              </div>
+            </div>
+            <div class="tx-right">
+              <span class="tx-amount positive">+$350.00</span>
+              <span class="tx-status">Receive</span>
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="transaction-item">
+            <div class="tx-left">
+              <div class="tx-avatar photo">
+                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80" alt="Amanda G." />
+              </div>
+              <div class="tx-info">
+                <h4>Amanda G.</h4>
+                <p>Aug 15, 2025 • 11:55 AM</p>
+              </div>
+            </div>
+            <div class="tx-right">
+              <span class="tx-amount negative">-$100.00</span>
+              <span class="tx-status">Paid</span>
+            </div>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="transaction-item">
+            <div class="tx-left">
+              <div class="tx-avatar brand">
+                <!-- Amazon Brand Mark -->
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <text x="6.5" y="15.5" fill="#141715" font-family="Arial, sans-serif" font-weight="bold" font-size="16">a</text>
+                  <path d="M5 18.2C8.5 20.5 14.5 20.5 18.5 17.8" stroke="#FF9900" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M17.2 17L19 17.6L18.2 19.3" stroke="#FF9900" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="tx-info">
+                <h4>Amazon Shopping</h4>
+                <p>Aug 15, 2025 • 1:30 PM</p>
+              </div>
+            </div>
+            <div class="tx-right">
+              <span class="tx-amount negative">-$96.00</span>
+              <span class="tx-status">Paid</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <a href="#" class="nav-item active">
+        <!-- Microsoft Fluent Icon: Home Filled -->
+        <iconify-icon icon="fluent:home-24-filled" width="22" height="22"></iconify-icon>
+        <span>Home</span>
+      </a>
+
+      <a href="#" class="nav-item">
+        <!-- Microsoft Fluent Icon: Arrow Swap / Transaction -->
+        <iconify-icon icon="fluent:arrow-swap-24-regular" width="22" height="22"></iconify-icon>
+        <span>Transaction</span>
+      </a>
+
+      <div class="scan-wrapper">
+        <button class="scan-btn" aria-label="Scan QR">
+          <!-- Microsoft Fluent Icon: Scan Dash Regular -->
+          <iconify-icon icon="fluent:scan-dash-24-regular" width="26" height="26"></iconify-icon>
+        </button>
+      </div>
+
+      <a href="#" class="nav-item">
+        <!-- Microsoft Fluent Icon: Data Pie / Deposito -->
+        <iconify-icon icon="fluent:data-pie-24-regular" width="22" height="22"></iconify-icon>
+        <span>Deposito</span>
+      </a>
+
+      <a href="#" class="nav-item">
+        <!-- Microsoft Fluent Icon: Person Circle Regular -->
+        <iconify-icon icon="fluent:person-circle-24-regular" width="22" height="22"></iconify-icon>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    // Fitur interaktif sederhana untuk toggle sembunyikan/tampilkan saldo dengan Fluent Eye Icon
+    const toggleBtn = document.getElementById('toggleBalanceBtn');
+    const eyeIcon = document.getElementById('eyeIcon');
+    const balanceNominal = document.getElementById('balanceNominal');
+    let isHidden = false;
+
+    toggleBtn.addEventListener('click', () => {
+      isHidden = !isHidden;
+      if (isHidden) {
+        balanceNominal.textContent = '••••••••';
+        eyeIcon.setAttribute('icon', 'fluent:eye-20-regular');
+      } else {
+        balanceNominal.textContent = balanceNominal.dataset.value;
+        eyeIcon.setAttribute('icon', 'fluent:eye-off-20-regular');
+      }
+    });
+  </script>
+</body>
+</html>

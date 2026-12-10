@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Wallet - E-Wallet</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Iconify Script untuk memuat Microsoft Fluent UI System Icons secara presisi -->
+  <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+  <style>
+    :root {
+      --bg-outer: #f4f6f5;
+      --bg-app: #ffffff;
+      --surface-white: #ffffff;
+      --text-primary: #141715;
+      --text-secondary: #757b78;
+      --text-muted: #8e9491;
+      --accent-olive: #5d7334;
+      --accent-olive-hover: #4f622c;
+      --accent-dark-green: #165134;
+      --accent-lime: #c4f078;
+      --border-light: #edf0ee;
+      --shadow-card: 0 12px 32px rgba(20, 23, 21, 0.055);
+      --shadow-nav: 0 -4px 20px rgba(20, 23, 21, 0.035);
+      --nav-height: 74px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      overflow-x: hidden;
+      scroll-padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 16px) + 24px);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* Container utama responsif tanpa frame HP (antislop-layoutmobile) */
+    .app-container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      min-height: 100dvh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 16px) + 28px);
+    }
+
+    /* Latar belakang hijau lembut bagian atas sesuai design system awal */
+    .top-backdrop {
+      background: linear-gradient(180deg, #ecf1ee 0%, #f1f5f3 100%);
+      padding: clamp(20px, 4vw, 28px) clamp(16px, 4vw, 32px) clamp(110px, 15vw, 132px) clamp(16px, 4vw, 32px);
+    }
+
+    /* Header Wallet */
+    .wallet-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .wallet-header-bar h1 {
+      font-size: clamp(18px, 4.5vw, 22px);
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    /* Tap target minimal 44x44px */
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--surface-white);
+      border: 1px solid rgba(20, 23, 21, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-primary);
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+      background-color: #f3f5f4;
+    }
+
+    /* Main Content Wrapper */
+    .wallet-main-content {
+      padding: 0 clamp(16px, 4vw, 32px);
+      margin-top: clamp(-86px, -11vw, -102px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(22px, 4vw, 28px);
+    }
+
+    /* Total Assets Card (Matching Home Balance Card System Design) */
+    .balance-card {
+      background-color: var(--surface-white);
+      border-radius: 22px;
+      padding: clamp(18px, 4vw, 24px);
+      box-shadow: var(--shadow-card);
+      border: 1px solid #f0f2f1;
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .currency-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #f7f8f7;
+      padding: 6px 12px 6px 8px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #363b38;
+    }
+
+    .flag-id {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #e6e8e7;
+      flex-shrink: 0;
+    }
+
+    .flag-id .red {
+      height: 50%;
+      background-color: #e02424;
+    }
+
+    .flag-id .white {
+      height: 50%;
+      background-color: #ffffff;
+    }
+
+    .eye-toggle {
+      min-width: 44px;
+      min-height: 44px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: #f7f8f7;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4a504d;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .eye-toggle:active {
+      transform: scale(0.94);
+      background-color: #eceeed;
+    }
+
+    .balance-label {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .balance-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .balance-amount {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .balance-amount .currency-code {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .balance-amount .nominal {
+      font-size: clamp(24px, 6.5vw, 30px);
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .btn-add-wallet {
+      background-color: var(--accent-olive);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      min-height: 44px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn-add-wallet:hover {
+      background-color: var(--accent-olive-hover);
+    }
+
+    .btn-add-wallet:active {
+      transform: scale(0.96);
+    }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: clamp(15px, 4vw, 17px);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .wallet-count {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Connected Wallets & Banks List (Reflow Grid) */
+    .wallets-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .wallet-item {
+      background-color: var(--surface-white);
+      border: 1px solid #eceeed;
+      border-radius: 18px;
+      padding: 16px;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+      box-shadow: 0 4px 14px rgba(20, 23, 21, 0.02);
+      transition: border-color 0.15s ease, transform 0.12s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .wallet-item:hover {
+      border-color: #dce3df;
+      background-color: #fcfdfc;
+    }
+
+    .wallet-item:active {
+      transform: scale(0.99);
+    }
+
+    .wallet-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* Brand Monogram Avatar */
+    .bank-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .bank-badge.main-wallet {
+      background-color: #eef4e6;
+      color: var(--accent-olive);
+    }
+
+    .bank-badge.seabank {
+      background-color: #fff3eb;
+      color: #f05a22;
+    }
+
+    .bank-badge.bca {
+      background-color: #ebf3fc;
+      color: #005baa;
+    }
+
+    .bank-badge.mandiri {
+      background-color: #fdf8e7;
+      color: #003d79;
+    }
+
+    .bank-badge.gopay {
+      background-color: #eaf7fb;
+      color: #00880d;
+    }
+
+    .bank-badge.jago {
+      background-color: #fef6e6;
+      color: #c97a00;
+    }
+
+    .wallet-info {
+      min-width: 0;
+    }
+
+    .wallet-info h3 {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wallet-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wallet-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .wallet-balance {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .wallet-type {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* Bottom Navigation Bar - Active pada Wallet */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 1040px;
+      background-color: var(--surface-white);
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding: 0 8px env(safe-area-inset-bottom, 0px) 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 72px 1fr 1fr;
+      align-items: center;
+      box-shadow: var(--shadow-nav);
+      border-top: 1px solid #f0f2f1;
+      z-index: 50;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      color: #6b716e;
+      font-size: 11px;
+      font-weight: 500;
+      min-height: 48px;
+      height: 100%;
+      position: relative;
+      transition: color 0.15s ease, transform 0.12s ease;
+    }
+
+    .nav-item:active {
+      transform: scale(0.94);
+    }
+
+    .nav-item.active {
+      color: var(--accent-dark-green);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 3px;
+      background-color: var(--accent-dark-green);
+      border-radius: 0 0 4px 4px;
+    }
+
+    /* Floating Center Scan Button */
+    .scan-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      height: 100%;
+    }
+
+    .scan-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background-color: var(--accent-lime);
+      border: 4px solid var(--bg-app);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #162211;
+      position: absolute;
+      top: -22px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(164, 214, 78, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .scan-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .scan-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* State Menengah: Tablet (640px ke atas) */
+    @media (min-width: 640px) {
+      .wallets-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+    }
+
+    /* State Lebar: Desktop / Small Laptop (960px ke atas) */
+    @media (min-width: 960px) {
+      body {
+        background-color: var(--bg-outer);
+        padding: 24px 0 96px 0;
+      }
+
+      .app-container {
+        min-height: auto;
+        border-radius: 28px;
+        box-shadow: 0 16px 48px rgba(20, 23, 21, 0.06);
+        padding-bottom: 36px;
+      }
+
+      .top-backdrop {
+        border-radius: 28px 28px 0 0;
+      }
+    }
+
+    iconify-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Top Section -->
+    <div class="top-backdrop">
+      <header class="wallet-header-bar">
+        <h1>My Wallet</h1>
+        <button class="icon-btn" aria-label="Wallet Settings">
+          <!-- Microsoft Fluent Icon: More Horizontal -->
+          <iconify-icon icon="fluent:more-horizontal-24-regular" width="21" height="21"></iconify-icon>
+        </button>
+      </header>
+    </div>
+
+    <!-- Main Body -->
+    <main class="wallet-main-content">
+      <!-- Total Wallet Balance Card (Consistent with Home Balance Card) -->
+      <section class="balance-card">
+        <div class="card-top-row">
+          <div class="currency-pill">
+            <div class="flag-id">
+              <div class="red"></div>
+              <div class="white"></div>
+            </div>
+            <span>Indonesian IDR</span>
+          </div>
+
+          <button class="eye-toggle" id="toggleAllBalances" aria-label="Toggle Balance Visibility">
+            <iconify-icon id="eyeIcon" icon="fluent:eye-off-24-regular" width="18" height="18"></iconify-icon>
+          </button>
+        </div>
+
+        <p class="balance-label">Total Combined Balance</p>
+        <div class="balance-row">
+          <div class="balance-amount">
+            <span class="currency-code">IDR</span>
+            <span class="nominal balance-value" data-amount="24.253.000">24.253.000</span>
+          </div>
+          <button class="btn-add-wallet">
+            <iconify-icon icon="fluent:add-24-regular" width="16" height="16"></iconify-icon>
+            <span>Link Account</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Connected Wallets & Banks -->
+      <section>
+        <div class="section-header">
+          <h2 class="section-title">Connected Wallets</h2>
+          <span class="wallet-count">6 Accounts</span>
+        </div>
+
+        <div class="wallets-grid">
+          <!-- Primary E-Wallet -->
+          <div class="wallet-item">
+            <div class="wallet-left">
+              <div class="bank-badge main-wallet">
+                <iconify-icon icon="fluent:wallet-24-regular" width="22" height="22"></iconify-icon>
+              </div>
+              <div class="wallet-info">
+                <h3>Main Wallet</h3>
+                <p>Primary Balance • •••• 0812</p>
+              </div>
+            </div>
+            <div class="wallet-right">
+              <span class="wallet-balance">IDR <span class="balance-value" data-amount="1.503.000">1.503.000</span></span>
+              <span class="wallet-type">E-Wallet</span>
+            </div>
+          </div>
+
+          <!-- SeaBank -->
+          <div class="wallet-item">
+            <div class="wallet-left">
+              <div class="bank-badge seabank">Sea</div>
+              <div class="wallet-info">
+                <h3>SeaBank</h3>
+                <p>•••• •••• 7741</p>
+              </div>
+            </div>
+            <div class="wallet-right">
+              <span class="wallet-balance">IDR <span class="balance-value" data-amount="6.450.000">6.450.000</span></span>
+              <span class="wallet-type">Digital Bank</span>
+            </div>
+          </div>
+
+          <!-- BCA -->
+          <div class="wallet-item">
+            <div class="wallet-left">
+              <div class="bank-badge bca">BCA</div>
+              <div class="wallet-info">
+                <h3>Bank Central Asia</h3>
+                <p>•••• •••• 3920</p>
+              </div>
+            </div>
+            <div class="wallet-right">
+              <span class="wallet-balance">IDR <span class="balance-value" data-amount="9.800.000">9.800.000</span></span>
+              <span class="wallet-type">Bank Account</span>
+            </div>
+          </div>
+
+          <!-- Mandiri -->
+          <div class="wallet-item">
+            <div class="wallet-left">
+              <div class="bank-badge mandiri">MDR</div>
+              <div class="wallet-info">
+                <h3>Bank Mandiri</h3>
+                <p>•••• •••• 5108</p>
+              </div>
+            </div>
+            <div class="wallet-right">
+              <span class="wallet-balance">IDR <span class="balance-value" data-amount="4.200.000">4.200.000</span></span>
+              <span class="wallet-type">Bank Account</span>
+            </div>
+          </div>
+
+          <!-- Bank Jago -->
+          <div class="wallet-item">
+            <div class="wallet-left">
+              <div class="bank-badge jago">Jago</div>
+              <div class="wallet-info">
+                <h3>Bank Jago</h3>
+                <p>•••• •••• 8824</p>
+              </div>
+            </div>
+            <div class="wallet-right">
+              <span class="wallet-balance">IDR <span class="balance-value" data-amount="1.650.000">1.650.000</span></span>
+              <span class="wallet-type">Digital Bank</span>
+            </div>
+          </div>
+
+          <!-- GoPay -->
+          <div class="wallet-item">
+            <div class="wallet-left">
+              <div class="bank-badge gopay">GP</div>
+              <div class="wallet-info">
+                <h3>GoPay</h3>
+                <p>0812 •••• 9940</p>
+              </div>
+            </div>
+            <div class="wallet-right">
+              <span class="wallet-balance">IDR <span class="balance-value" data-amount="650.000">650.000</span></span>
+              <span class="wallet-type">E-Wallet</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <a href="#" class="nav-item">
+        <iconify-icon icon="fluent:home-24-regular" width="22" height="22"></iconify-icon>
+        <span>Home</span>
+      </a>
+
+      <a href="#" class="nav-item">
+        <iconify-icon icon="fluent:arrow-swap-24-regular" width="22" height="22"></iconify-icon>
+        <span>Transaction</span>
+      </a>
+
+      <div class="scan-wrapper">
+        <button class="scan-btn" aria-label="Scan QR">
+          <iconify-icon icon="fluent:scan-dash-24-regular" width="26" height="26"></iconify-icon>
+        </button>
+      </div>
+
+      <a href="#" class="nav-item active">
+        <iconify-icon icon="fluent:wallet-24-filled" width="22" height="22"></iconify-icon>
+        <span>Wallet</span>
+      </a>
+
+      <a href="#" class="nav-item">
+        <iconify-icon icon="fluent:person-circle-24-regular" width="22" height="22"></iconify-icon>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    // Toggle sembunyikan/tampilkan seluruh saldo wallet
+    const toggleBtn = document.getElementById('toggleAllBalances');
+    const eyeIcon = document.getElementById('eyeIcon');
+    const balanceValues = document.querySelectorAll('.balance-value');
+    let isHidden = false;
+
+    toggleBtn.addEventListener('click', () => {
+      isHidden = !isHidden;
+      balanceValues.forEach((el) => {
+        el.textContent = isHidden ? '•••••••' : el.getAttribute('data-amount');
+      });
+      eyeIcon.setAttribute('icon', isHidden ? 'fluent:eye-24-regular' : 'fluent:eye-off-24-regular');
+    });
+  </script>
+</body>
+</html>

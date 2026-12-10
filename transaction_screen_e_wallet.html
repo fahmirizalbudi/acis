@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transaction History - E-Wallet</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Iconify Script untuk memuat Microsoft Fluent UI System Icons secara presisi -->
+  <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+  <style>
+    :root {
+      --bg-outer: #f4f6f5;
+      --bg-app: #ffffff;
+      --surface-white: #ffffff;
+      --text-primary: #141715;
+      --text-secondary: #757b78;
+      --text-muted: #8e9491;
+      --accent-olive: #5d7334;
+      --accent-olive-hover: #4f622c;
+      --accent-dark-green: #165134;
+      --accent-lime: #c4f078;
+      --amount-red: #d94141;
+      --border-light: #edf0ee;
+      --shadow-card: 0 10px 30px rgba(20, 23, 21, 0.06);
+      --shadow-nav: 0 -4px 20px rgba(20, 23, 21, 0.035);
+      --nav-height: 74px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      overflow-x: hidden;
+      scroll-padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 16px) + 24px);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* Container utama responsif tanpa frame HP */
+    .app-container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      min-height: 100dvh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 16px) + 28px);
+    }
+
+    /* Latar belakang hijau lembut bagian atas */
+    .top-backdrop {
+      background: linear-gradient(180deg, #ecf1ee 0%, #f1f5f3 100%);
+      padding: clamp(20px, 4vw, 28px) clamp(16px, 4vw, 32px) clamp(118px, 16vw, 140px) clamp(16px, 4vw, 32px);
+    }
+
+    /* Header Transaction */
+    .tx-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tx-header-bar h1 {
+      font-size: clamp(18px, 4.5vw, 22px);
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    /* Tap target minimal 44x44px */
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--surface-white);
+      border: 1px solid rgba(20, 23, 21, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-primary);
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+      background-color: #f3f5f4;
+    }
+
+    /* Main Content Wrapper */
+    .tx-main-content {
+      padding: 0 clamp(16px, 4vw, 32px);
+      margin-top: clamp(-96px, -13vw, -112px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(18px, 3.5vw, 24px);
+    }
+
+    /* Ringkasan Income & Expense Card */
+    .tx-summary-card {
+      background-color: var(--surface-white);
+      border-radius: 22px;
+      padding: clamp(16px, 4vw, 22px);
+      box-shadow: var(--shadow-card);
+      border: 1px solid #f2f4f3;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 340px) {
+      .tx-summary-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .summary-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background-color: #fbfcfb;
+      border: 1px solid #f0f2f1;
+      min-width: 0;
+    }
+
+    .summary-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .summary-icon.income {
+      background-color: #edf7f1;
+      color: var(--accent-dark-green);
+    }
+
+    .summary-icon.expense {
+      background-color: #fdf4f4;
+      color: var(--amount-red);
+    }
+
+    .summary-meta {
+      min-width: 0;
+    }
+
+    .summary-meta span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .summary-meta strong {
+      display: block;
+      font-size: clamp(13.5px, 3.6vw, 15.5px);
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Search & Filter Controls */
+    .tx-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .search-box iconify-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 16px 10px 42px;
+      border-radius: 999px;
+      border: 1px solid #eaedeb;
+      background-color: #fbfcfb;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-olive);
+      background-color: #ffffff;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filter-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      min-height: 44px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid #eaedeb;
+      background-color: #ffffff;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:active {
+      transform: scale(0.96);
+    }
+
+    .filter-pill.active {
+      background-color: var(--accent-olive);
+      border-color: var(--accent-olive);
+      color: #ffffff;
+    }
+
+    /* Grouped Transaction History */
+    .tx-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tx-group-date {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+      margin-bottom: 2px;
+    }
+
+    .transaction-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .transaction-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 60px;
+      padding: 8px 10px;
+      margin: 0 -10px;
+      border-radius: 14px;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+      cursor: pointer;
+    }
+
+    .transaction-item:hover {
+      background-color: #f8faf9;
+    }
+
+    .transaction-item:active {
+      background-color: #f0f4f2;
+      transform: scale(0.99);
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .tx-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .tx-avatar.initials {
+      background-color: #161d1a;
+      color: #ffffff;
+    }
+
+    .tx-avatar.photo {
+      background-color: #ecefee;
+    }
+
+    .tx-avatar.photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tx-avatar.brand {
+      background-color: #ffffff;
+      border: 1px solid #eef0ef;
+    }
+
+    .tx-avatar.topup {
+      background-color: #eef4e6;
+      color: var(--accent-olive);
+    }
+
+    .tx-avatar.bill {
+      background-color: #f4f2fd;
+      color: #6b5ce7;
+    }
+
+    .tx-info {
+      min-width: 0;
+    }
+
+    .tx-info h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-info p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .tx-amount.positive {
+      color: var(--text-primary);
+    }
+
+    .tx-amount.negative {
+      color: var(--amount-red);
+    }
+
+    .tx-status {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      display: none;
+    }
+
+    /* Bottom Navigation Bar - Active pada Transaction */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 1040px;
+      background-color: var(--surface-white);
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding: 0 8px env(safe-area-inset-bottom, 0px) 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 72px 1fr 1fr;
+      align-items: center;
+      box-shadow: var(--shadow-nav);
+      border-top: 1px solid #f0f2f1;
+      z-index: 50;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      color: #6b716e;
+      font-size: 11px;
+      font-weight: 500;
+      min-height: 48px;
+      height: 100%;
+      position: relative;
+      transition: color 0.15s ease, transform 0.12s ease;
+    }
+
+    .nav-item:active {
+      transform: scale(0.94);
+    }
+
+    .nav-item.active {
+      color: var(--accent-dark-green);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 3px;
+      background-color: var(--accent-dark-green);
+      border-radius: 0 0 4px 4px;
+    }
+
+    /* Floating Center Scan Button */
+    .scan-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      height: 100%;
+    }
+
+    .scan-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background-color: var(--accent-lime);
+      border: 4px solid var(--bg-app);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #162211;
+      position: absolute;
+      top: -22px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(164, 214, 78, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .scan-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .scan-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* State Menengah: Tablet (640px ke atas) */
+    @media (min-width: 640px) {
+      .transaction-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .transaction-item {
+        margin: 0;
+        padding: 12px 14px;
+        border: 1px solid #f0f2f1;
+        background-color: #ffffff;
+      }
+    }
+
+    /* State Lebar: Desktop / Small Laptop (960px ke atas) */
+    @media (min-width: 960px) {
+      body {
+        background-color: var(--bg-outer);
+        padding: 24px 0 96px 0;
+      }
+
+      .app-container {
+        min-height: auto;
+        border-radius: 28px;
+        box-shadow: 0 16px 48px rgba(20, 23, 21, 0.06);
+        padding-bottom: 36px;
+      }
+
+      .top-backdrop {
+        border-radius: 28px 28px 0 0;
+      }
+
+      .tx-controls {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .search-box {
+        max-width: 340px;
+      }
+
+      .transaction-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+    }
+
+    iconify-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Top Section -->
+    <div class="top-backdrop">
+      <header class="tx-header-bar">
+        <h1>Transaction History</h1>
+        <button class="icon-btn" aria-label="Download Statement">
+          <!-- Microsoft Fluent Icon: Arrow Download Regular -->
+          <iconify-icon icon="fluent:arrow-download-24-regular" width="20" height="20"></iconify-icon>
+        </button>
+      </header>
+    </div>
+
+    <!-- Main Body -->
+    <main class="tx-main-content">
+      <!-- Summary Card (Income & Expense) -->
+      <section class="tx-summary-card">
+        <div class="summary-box">
+          <div class="summary-icon income">
+            <iconify-icon icon="fluent:arrow-down-left-24-regular" width="20" height="20"></iconify-icon>
+          </div>
+          <div class="summary-meta">
+            <span>Total Income</span>
+            <strong>+$1,250.00</strong>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-icon expense">
+            <iconify-icon icon="fluent:arrow-up-right-24-regular" width="20" height="20"></iconify-icon>
+          </div>
+          <div class="summary-meta">
+            <span>Total Spending</span>
+            <strong>-$486.00</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Search & Filter Pills -->
+      <section class="tx-controls">
+        <div class="search-box">
+          <iconify-icon icon="fluent:search-24-regular" width="19" height="19"></iconify-icon>
+          <input type="text" id="txSearchInput" class="search-input" placeholder="Search name or merchant..." />
+        </div>
+
+        <div class="filter-pills" role="tablist" aria-label="Filter transactions">
+          <button class="filter-pill active" data-filter="all">All</button>
+          <button class="filter-pill" data-filter="income">Income</button>
+          <button class="filter-pill" data-filter="expense">Expense</button>
+        </div>
+      </section>
+
+      <!-- Grouped Transactions: Today -->
+      <section class="tx-group" data-group>
+        <h2 class="tx-group-date">Today • Aug 15, 2025</h2>
+        <div class="transaction-list">
+          <div class="transaction-item" data-type="income" data-name="armando broja">
+            <div class="tx-left">
+              <div class="tx-avatar initials">AB</div>
+              <div class="tx-info">
+                <h4>Armando Broja</h4>
+                <p>11:40 AM • Transfer</p>
+              </div>
+            </div>
+            <div class="tx-right">
+              <span class="tx-amount positive">+$350.00</span>
+              <span class="tx-status">Receive</span>
+            </div>
+          </div>
+
+          <div class="transaction-item" data-type="expense" data-name="amanda g.">
+            <div class="tx-left">
+              <div class="tx-avatar photo">
+                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80" alt="Amanda G." />
+              </div>
+              <div class="tx-info">
+                <h4>Amanda G.</h4>
+                <p>11:55 AM • Send Money</p>
+              </div>
+            </div>
+            <div class="tx-right">
+              <span class="tx-amount negative">-$100.00</span>
+              <span class="tx-status">Paid</span>
+            </div>
+          </div>
+
+          <div class="transaction-item" data-type="expense" data-name="amazon shopping">
+            <div class="tx-left">
+              <div class="tx-avatar brand">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <text x="6.5" y="15.5" fill="#141715" font-family="Arial, sans-serif" font-weight="bold" font-size="16">a</text>
+                  <path d="M5 18.2C8.5 20.5 14.5 20.5 18.5 17.8" stroke="#FF9900" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M17.2 17L19 17.6L18.2 19.3" stroke="#FF9900" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="tx-info">
+                <h4>Amazon Shopping</h4>
+                <p>1:30 PM • E-Commerce</p>
+              </div>
+            </div>
+            <div class="tx-right">
+              <span class="tx-amount negative">-$96.00</span>
+              <span class="tx-status">Paid</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Grouped Transactions: Yesterday -->
+      <section class="tx-group" data-group>
+        <h2 class="tx-group-date">Yesterday • Aug 14, 2025</h2>
+        <div class="transaction-list">
+          <div class="transaction-item" data-type="income" data-name="bca virtual account top up">
+            <div class="tx-left">
+              <div class="tx-avatar topup">
+                <iconify-icon icon="fluent:wallet-credit-card-24-regular" width="21" height="21"></iconify-icon>
+              </div>
+              <div class="tx-info">
+                <h4>BCA Virtual Account</h4>
+                <p>04:15 PM • Top Up</p>
+              </div>
+            </div>
+            <div class="tx-right">
+              <span class="tx-amount positive">+$900.00</span>
+              <span class="tx-status">Receive</span>
+            </div>
+          </div>
+
+          <div class="transaction-item" data-type="expense" data-name="pln electricity bill">
+            <div class="tx-left">
+              <div class="tx-avatar bill">
+                <iconify-icon icon="fluent:flash-24-regular" width="21" height="21"></iconify-icon>
+              </div>
+              <div class="tx-info">
+                <h4>PLN Electricity Bill</h4>
+                <p>09:20 AM • Pay Bills</p>
+              </div>
+            </div>
+            <div class="tx-right">
+              <span class="tx-amount negative">-$145.00</span>
+              <span class="tx-status">Paid</span>
+            </div>
+          </div>
+
+          <div class="transaction-item" data-type="expense" data-name="starbucks coffee">
+            <div class="tx-left">
+              <div class="tx-avatar initials" style="background-color: #165134;">SB</div>
+              <div class="tx-info">
+                <h4>Starbucks Reserve</h4>
+                <p>08:05 AM • QRIS Payment</p>
+              </div>
+            </div>
+            <div class="tx-right">
+              <span class="tx-amount negative">-$145.00</span>
+              <span class="tx-status">Paid</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="empty-state" id="txEmptyState">
+        No transactions match your filter.
+      </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <a href="#" class="nav-item">
+        <iconify-icon icon="fluent:home-24-regular" width="22" height="22"></iconify-icon>
+        <span>Home</span>
+      </a>
+
+      <a href="#" class="nav-item active">
+        <iconify-icon icon="fluent:arrow-swap-24-filled" width="22" height="22"></iconify-icon>
+        <span>Transaction</span>
+      </a>
+
+      <div class="scan-wrapper">
+        <button class="scan-btn" aria-label="Scan QR">
+          <iconify-icon icon="fluent:scan-dash-24-regular" width="26" height="26"></iconify-icon>
+        </button>
+      </div>
+
+      <a href="#" class="nav-item">
+        <iconify-icon icon="fluent:data-pie-24-regular" width="22" height="22"></iconify-icon>
+        <span>Deposito</span>
+      </a>
+
+      <a href="#" class="nav-item">
+        <iconify-icon icon="fluent:person-circle-24-regular" width="22" height="22"></iconify-icon>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    // Filter & Search Transaksi
+    const filterPills = document.querySelectorAll('.filter-pill');
+    const searchInput = document.getElementById('txSearchInput');
+    const txGroups = document.querySelectorAll('[data-group]');
+    const emptyState = document.getElementById('txEmptyState');
+    let currentFilter = 'all';
+
+    function applyTxFilter() {
+      const query = searchInput.value.trim().toLowerCase();
+      let totalVisible = 0;
+
+      txGroups.forEach(group => {
+        const items = group.querySelectorAll('.transaction-item');
+        let groupVisible = 0;
+
+        items.forEach(item => {
+          const matchesType = currentFilter === 'all' || item.dataset.type === currentFilter;
+          const matchesName = item.dataset.name.includes(query);
+          const show = matchesType && matchesName;
+          item.style.display = show ? 'flex' : 'none';
+          if (show) {
+            groupVisible++;
+            totalVisible++;
+          }
+        });
+
+        group.style.display = groupVisible > 0 ? 'flex' : 'none';
+      });
+
+      emptyState.style.display = totalVisible === 0 ? 'block' : 'none';
+    }
+
+    filterPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        filterPills.forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        currentFilter = pill.dataset.filter;
+        applyTxFilter();
+      });
+    });
+
+    searchInput.addEventListener('input', applyTxFilter);
+  </script>
+</body>
+</html>
