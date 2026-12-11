@@ -62,9 +62,8 @@ class QuickAccessSection extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.all(AppSpacing.xl),
         decoration: BoxDecoration(
-          color: AppColors.surfaceMuted,
+          color: AppColors.surfaceWhite,
           borderRadius: BorderRadius.circular(AppRadii.cardHero),
-          border: AppBorders.subtle,
         ),
         child: content,
       );
@@ -119,10 +118,9 @@ class _QuickAccessTile extends StatelessWidget {
           button: true,
           label: item.label,
           child: Material(
-            color: AppColors.surfaceMuted,
+            color: AppColors.surfaceWhite,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadii.cardItem),
-              side: const BorderSide(color: AppColors.borderSubtle, width: 1),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(

@@ -403,7 +403,7 @@ Future<void> showTopUpSheet({
                         ActionChip(
                           label: Text('Rp ${WalletDummyData.formatIdr(preset)}'),
                           backgroundColor: AppColors.surfaceMuted,
-                          side: const BorderSide(color: AppColors.borderInput),
+                          side: BorderSide.none,
                           onPressed: () {
                             amountController.text = preset.toString();
                           },
@@ -505,7 +505,6 @@ Future<void> showBudgetSheet({
                     decoration: BoxDecoration(
                       color: AppColors.surfaceMuted,
                       borderRadius: BorderRadius.circular(AppRadii.innerBox),
-                      border: AppBorders.subtle,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -731,8 +730,7 @@ Future<void> showWalletFormSheet({
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.surfaceMuted,
-                        borderRadius: BorderRadius.circular(AppRadii.pill),
-                        border: AppBorders.input,
+                        borderRadius: BorderRadius.circular(AppRadii.innerBox),
                       ),
                       child: TextField(
                         controller: searchController,
@@ -780,10 +778,6 @@ Future<void> showWalletFormSheet({
                         shape: RoundedRectangleBorder(
                           borderRadius:
                               BorderRadius.circular(AppRadii.innerBox),
-                          side: const BorderSide(
-                            color: AppColors.borderSubtle,
-                            width: 1,
-                          ),
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: filteredPresets.isEmpty
@@ -1511,7 +1505,6 @@ Future<void> showTransactionDetailSheet({
               decoration: BoxDecoration(
                 color: AppColors.surfaceMuted,
                 borderRadius: BorderRadius.circular(AppRadii.innerBox),
-                border: AppBorders.subtle,
               ),
               child: Column(
                 children: [
@@ -1734,7 +1727,6 @@ class _SheetInputField extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surfaceMuted,
             borderRadius: BorderRadius.circular(AppRadii.innerBox),
-            border: AppBorders.input,
           ),
           child: TextField(
             controller: controller,
@@ -1783,7 +1775,6 @@ class _SheetDropdown<T> extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(AppRadii.innerBox),
-        border: AppBorders.input,
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<T>(

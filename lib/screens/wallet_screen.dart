@@ -250,7 +250,6 @@ class _WalletItemCard extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadii.cardItem),
-            border: AppBorders.card,
             boxShadow: AppShadows.subtleCard,
           ),
           child: Row(

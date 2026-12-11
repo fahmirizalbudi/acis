@@ -349,15 +349,11 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
           ? const BoxConstraints(maxWidth: 340, minHeight: 46)
           : const BoxConstraints(minHeight: 46),
       decoration: BoxDecoration(
-        color:
-            _isSearchFocused ? AppColors.surfaceWhite : AppColors.surfaceMuted,
+        color: AppColors.surfaceWhite,
         borderRadius: BorderRadius.circular(AppRadii.pill),
-        border: Border.all(
-          color: _isSearchFocused
-              ? AppColors.accentOlive
-              : AppColors.borderInput,
-          width: 1,
-        ),
+        border: _isSearchFocused
+            ? Border.all(color: AppColors.accentOlive, width: 1.5)
+            : null,
       ),
       child: TextField(
         controller: _searchController,
@@ -576,7 +572,6 @@ class _MonthlyAnalyticsCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.surfaceMuted,
               borderRadius: BorderRadius.circular(AppRadii.innerBox),
-              border: AppBorders.subtle,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -742,7 +737,6 @@ class _SheetDropdownField<T> extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(AppRadii.innerBox),
-        border: AppBorders.input,
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<T>(
@@ -791,10 +785,6 @@ class _FilterPill extends StatelessWidget {
           decoration: BoxDecoration(
             color: isActive ? AppColors.accentOlive : AppColors.surfaceWhite,
             borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(
-              color: isActive ? AppColors.accentOlive : AppColors.borderInput,
-              width: 1,
-            ),
           ),
           alignment: Alignment.center,
           child: Text(

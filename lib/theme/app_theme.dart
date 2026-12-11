@@ -1,15 +1,14 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppColors {
   AppColors._();
 
-  static const Color bgOuter = Color(0xFFF2F2F7);
-  static const Color bgApp = Color(0xFFFFFFFF);
+  static const Color bgOuter = Color(0xFFEBEBF0);
+  static const Color bgApp = Color(0xFFF5F6F8);
   static const Color bgHeaderTop = Color(0xFFECF2EE);
   static const Color bgHeaderBottom = Color(0xFFF2F6F4);
   static const Color surfaceWhite = Color(0xFFFFFFFF);
-  static const Color surfaceMuted = Color(0xFFF6F7F8);
+  static const Color surfaceMuted = Color(0xFFF2F3F5);
   static const Color surfacePill = Color(0xFFF2F3F5);
   static const Color surfaceHover = Color(0xFFF8F9FA);
 
@@ -106,7 +105,7 @@ class AppBorders {
   );
 
   static const Border dividerBottom = Border(
-    bottom: BorderSide(color: AppColors.borderLight, width: 1),
+    bottom: BorderSide(color: AppColors.borderLight, width: 0.5),
   );
 }
 
@@ -145,6 +144,7 @@ class AppTypography {
   AppTypography._();
 
   static TextStyle pageTitle(double screenWidth) => TextStyle(
+        fontFamily: 'SFProDisplay',
         fontSize: screenWidth >= 640 ? 22 : 20,
         fontWeight: FontWeight.w700,
         color: AppColors.textPrimary,
@@ -153,6 +153,7 @@ class AppTypography {
       );
 
   static TextStyle balanceDisplay(double screenWidth) => TextStyle(
+        fontFamily: 'SFProDisplay',
         fontSize: screenWidth >= 640 ? 32 : 28,
         fontWeight: FontWeight.w700,
         color: AppColors.textPrimary,
@@ -230,10 +231,9 @@ class AppTheme {
   AppTheme._();
 
   static ThemeData light() {
-    final fontFamily = GoogleFonts.plusJakartaSans().fontFamily;
     return ThemeData(
       useMaterial3: true,
-      fontFamily: fontFamily,
+      fontFamily: 'SFProText',
       scaffoldBackgroundColor: AppColors.bgApp,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.accentDarkGreen,

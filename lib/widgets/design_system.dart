@@ -171,12 +171,7 @@ class HeaderCircleButton extends StatelessWidget {
       label: semanticLabel,
       child: Material(
         color: AppColors.surfaceWhite,
-        shape: CircleBorder(
-          side: BorderSide(
-            color: AppColors.textPrimary.withValues(alpha: 0.04),
-            width: 1,
-          ),
-        ),
+        shape: const CircleBorder(),
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),
@@ -238,7 +233,6 @@ class HeroCardContainer extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceWhite,
         borderRadius: BorderRadius.circular(AppRadii.cardHero),
-        border: AppBorders.subtle,
         boxShadow: AppShadows.heroCard,
       ),
       child: child,
@@ -437,12 +431,7 @@ class TransactionListTile extends StatelessWidget {
             horizontal: isCard ? 14 : AppSpacing.sm,
             vertical: isCard ? AppSpacing.md : 6,
           ),
-          decoration: isCard
-              ? BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadii.listTile),
-                  border: AppBorders.subtle,
-                )
-              : null,
+          decoration: null,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -537,9 +526,8 @@ class EmptyStateCard extends StatelessWidget {
         vertical: AppSpacing.xxl,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
+        color: AppColors.surfaceWhite,
         borderRadius: BorderRadius.circular(AppRadii.cardItem),
-        border: AppBorders.subtle,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

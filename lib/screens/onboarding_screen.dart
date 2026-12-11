@@ -243,7 +243,6 @@ class _OnboardingTextField extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(AppRadii.innerBox),
-        border: AppBorders.input,
       ),
       child: TextField(
         controller: controller,

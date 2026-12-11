@@ -252,7 +252,6 @@ class _ProfileHeaderCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(AppRadii.pill),
-                          border: AppBorders.card,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -389,7 +388,6 @@ class _CategoryTile extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadii.cardItem),
-            border: AppBorders.card,
             boxShadow: AppShadows.subtleCard,
           ),
           child: Row(
@@ -456,7 +454,6 @@ class _BackupCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceWhite,
         borderRadius: BorderRadius.circular(AppRadii.cardItem),
-        border: AppBorders.card,
         boxShadow: AppShadows.subtleCard,
       ),
       child: Column(
@@ -594,7 +591,6 @@ class _BackupCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(AppRadii.pill),
-                        border: AppBorders.card,
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
