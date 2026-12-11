@@ -39,12 +39,12 @@ class WalletBottomNav extends StatelessWidget {
               decoration: const BoxDecoration(
                 color: AppColors.surfaceWhite,
                 border: Border(
-                  top: BorderSide(color: AppColors.borderSubtle, width: 1),
+                  top: BorderSide(color: AppColors.borderLight, width: 0.5),
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Color(0x09141715),
-                    blurRadius: 20,
+                    color: Color(0x08000000),
+                    blurRadius: 16,
                     offset: Offset(0, -4),
                   ),
                 ],
@@ -188,8 +188,9 @@ class _NavItem extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                  fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                   color: color,
+                  letterSpacing: -0.1,
                 ),
               ),
             ],

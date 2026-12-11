@@ -37,7 +37,7 @@ class WalletView extends StatefulWidget {
 }
 
 class _WalletViewState extends State<WalletView> {
-  bool _isBalanceHidden = false;
+  bool _isBalanceHidden = true;
 
   @override
   Widget build(BuildContext context) {

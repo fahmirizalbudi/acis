@@ -114,22 +114,26 @@ class WalletStore extends ChangeNotifier {
   Future<void> createProfile({
     required String name,
     required String email,
+    String? avatarUrl,
   }) async {
     final trimmedName = name.trim();
     final trimmedEmail = email.trim();
     final initials = _computeInitials(trimmedName);
+    final resolvedAvatar = (avatarUrl != null && avatarUrl.trim().isNotEmpty)
+        ? avatarUrl.trim()
+        : WalletDummyData.defaultAvatarUrl;
     await _db.insertProfile(
       name: trimmedName,
       email: trimmedEmail,
       initials: initials,
-      avatarUrl: WalletDummyData.defaultAvatarUrl,
+      avatarUrl: resolvedAvatar,
     );
     _hasProfile = true;
     _userProfile = UserProfileData(
       name: trimmedName,
       email: trimmedEmail,
       initials: initials,
-      avatarUrl: WalletDummyData.defaultAvatarUrl,
+      avatarUrl: resolvedAvatar,
     );
     _monthlyBudget = 5000000;
     _lastBackupText = 'Belum pernah dibackup';
@@ -359,21 +363,26 @@ class WalletStore extends ChangeNotifier {
   Future<void> updateProfile({
     required String name,
     required String email,
+    String? avatarUrl,
   }) async {
     final trimmedName = name.trim();
     final trimmedEmail = email.trim();
     final initials = _computeInitials(trimmedName);
+    final resolvedAvatar = (avatarUrl != null && avatarUrl.trim().isNotEmpty)
+        ? avatarUrl.trim()
+        : _userProfile.avatarUrl;
 
     await _db.updateProfile(
       name: trimmedName,
       email: trimmedEmail,
       initials: initials,
+      avatarUrl: resolvedAvatar,
     );
     _userProfile = UserProfileData(
       name: trimmedName,
       email: trimmedEmail,
       initials: initials,
-      avatarUrl: _userProfile.avatarUrl,
+      avatarUrl: resolvedAvatar,
     );
     notifyListeners();
   }

@@ -121,17 +121,17 @@ class _QuickAccessTile extends StatelessWidget {
           child: Material(
             color: AppColors.surfaceMuted,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(AppRadii.cardItem),
               side: const BorderSide(color: AppColors.borderSubtle, width: 1),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: onTap,
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(AppRadii.cardItem),
               hoverColor: AppColors.bgHeaderBottom,
               child: SizedBox(
                 width: double.infinity,
-                height: 58,
+                height: 56,
                 child: Center(
                   child: HugeIcon(
                     icon: item.icon,
@@ -150,7 +150,8 @@ class _QuickAccessTile extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
           style: AppTypography.subtitle.copyWith(
-            fontSize: 11.5,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
             color: AppColors.textQuickLabel,
           ),
         ),

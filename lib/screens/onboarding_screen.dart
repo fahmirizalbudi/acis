@@ -1,8 +1,10 @@
 import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/wallet_dummy_data.dart';
 import '../data/wallet_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/custom_marks.dart';
 import '../widgets/design_system.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -20,6 +22,8 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _avatarUrlController = TextEditingController();
+  String _selectedAvatarUrl = WalletDummyData.defaultAvatarUrl;
   String? _errorText;
   bool _isSubmitting = false;
 
@@ -27,7 +31,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
+    _avatarUrlController.dispose();
     super.dispose();
+  }
+
+  String _previewInitials() {
+    final parts = _nameController.text
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return 'U';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return '${parts.first[0]}${parts[1][0]}'.toUpperCase();
   }
 
   Future<void> _submit() async {
@@ -45,7 +61,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _errorText = null;
       _isSubmitting = true;
     });
-    await widget.store.createProfile(name: name, email: email);
+    final customUrl = _avatarUrlController.text.trim();
+    await widget.store.createProfile(
+      name: name,
+      email: email,
+      avatarUrl: customUrl.isNotEmpty ? customUrl : _selectedAvatarUrl,
+    );
   }
 
   @override
@@ -127,16 +148,43 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       const Text(
-                        'Masukkan nama dan email untuk mulai mencatat keuanganmu.',
+                        'Lengkapi avatar, nama, dan email untuk mulai mencatat keuanganmu.',
                         style: AppTypography.subtitle,
                       ),
                       const SizedBox(height: AppSpacing.xl),
+                      AvatarPickerSection(
+                        selectedAvatarUrl: _avatarUrlController.text.trim().isNotEmpty
+                            ? _avatarUrlController.text.trim()
+                            : _selectedAvatarUrl,
+                        initials: _previewInitials(),
+                        onAvatarSelected: (url) {
+                          setState(() {
+                            _selectedAvatarUrl = url;
+                            _avatarUrlController.clear();
+                          });
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      const Text(
+                        'URL Foto Avatar (Opsional)',
+                        style: AppTypography.itemTitle,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      _OnboardingTextField(
+                        controller: _avatarUrlController,
+                        hint: 'https://...',
+                        icon: HugeIcons.strokeRoundedImage01,
+                        keyboardType: TextInputType.url,
+                        onChanged: (_) => setState(() {}),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
                       const Text('Nama Lengkap', style: AppTypography.itemTitle),
                       const SizedBox(height: AppSpacing.sm),
                       _OnboardingTextField(
                         controller: _nameController,
                         hint: 'Contoh: Zachary Alpiana',
                         icon: HugeIcons.strokeRoundedUserCircle,
+                        onChanged: (_) => setState(() {}),
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       const Text('Email', style: AppTypography.itemTitle),
@@ -144,7 +192,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       _OnboardingTextField(
                         controller: _emailController,
                         hint: 'Contoh: zachary@email.com',
-                        icon: HugeIcons.strokeRoundedNotification02,
+                        icon: HugeIcons.strokeRoundedMail01,
                         keyboardType: TextInputType.emailAddress,
                       ),
                       if (_errorText != null) ...[
@@ -179,25 +227,28 @@ class _OnboardingTextField extends StatelessWidget {
     required this.hint,
     required this.icon,
     this.keyboardType,
+    this.onChanged,
   });
 
   final TextEditingController controller;
   final String hint;
   final List<List<dynamic>> icon;
   final TextInputType? keyboardType;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(minHeight: AppSizes.tapTarget),
+      constraints: const BoxConstraints(minHeight: 46),
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(AppRadii.pill),
+        borderRadius: BorderRadius.circular(AppRadii.innerBox),
         border: AppBorders.input,
       ),
       child: TextField(
         controller: controller,
         keyboardType: keyboardType,
+        onChanged: onChanged,
         style: const TextStyle(
           fontSize: 13.5,
           color: AppColors.textPrimary,

@@ -28,7 +28,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final PageController _pageController = PageController();
   late final WalletStore _store;
   late final bool _ownsStore;
-  bool _isBalanceHidden = false;
+  bool _isBalanceHidden = true;
   int _selectedNavIndex = 0;
 
   @override

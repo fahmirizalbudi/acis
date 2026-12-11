@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/wallet_dummy_data.dart';
 import '../data/wallet_store.dart';
 import '../theme/app_theme.dart';
+import 'custom_marks.dart';
 import 'design_system.dart';
 
 Future<void> showTransactionFormSheet({
@@ -1026,6 +1027,12 @@ Future<void> showEditProfileSheet({
 }) async {
   final nameController = TextEditingController(text: store.userProfile.name);
   final emailController = TextEditingController(text: store.userProfile.email);
+  final isPreset =
+      WalletDummyData.avatarPresets.contains(store.userProfile.avatarUrl);
+  final avatarUrlController = TextEditingController(
+    text: isPreset ? '' : store.userProfile.avatarUrl,
+  );
+  var selectedAvatarUrl = store.userProfile.avatarUrl;
   String? errorText;
 
   await showModalBottomSheet<void>(
@@ -1042,6 +1049,21 @@ Future<void> showEditProfileSheet({
         builder: (context, setSheetState) {
           final bottomInset = MediaQuery.viewInsetsOf(context).bottom +
               MediaQuery.paddingOf(context).bottom;
+          final customUrl = avatarUrlController.text.trim();
+          final previewUrl =
+              customUrl.isNotEmpty ? customUrl : selectedAvatarUrl;
+          final previewNameParts = nameController.text
+              .trim()
+              .split(RegExp(r'\s+'))
+              .where((p) => p.isNotEmpty)
+              .toList();
+          final previewInitials = previewNameParts.isEmpty
+              ? store.userProfile.initials
+              : (previewNameParts.length == 1
+                  ? previewNameParts.first[0].toUpperCase()
+                  : '${previewNameParts.first[0]}${previewNameParts[1][0]}'
+                      .toUpperCase());
+
           return Padding(
             padding: EdgeInsets.fromLTRB(
               AppSpacing.xl,
@@ -1063,10 +1085,30 @@ Future<void> showEditProfileSheet({
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
+                  AvatarPickerSection(
+                    selectedAvatarUrl: previewUrl,
+                    initials: previewInitials,
+                    onAvatarSelected: (url) {
+                      setSheetState(() {
+                        selectedAvatarUrl = url;
+                        avatarUrlController.clear();
+                      });
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _SheetInputField(
+                    controller: avatarUrlController,
+                    label: 'URL Foto Avatar (Opsional)',
+                    hint: 'https://...',
+                    keyboardType: TextInputType.url,
+                    onChanged: (_) => setSheetState(() {}),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   _SheetInputField(
                     controller: nameController,
                     label: 'Nama Lengkap',
                     hint: 'Masukkan nama lengkap',
+                    onChanged: (_) => setSheetState(() {}),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   _SheetInputField(
@@ -1096,7 +1138,11 @@ Future<void> showEditProfileSheet({
                         });
                         return;
                       }
-                      await store.updateProfile(name: name, email: email);
+                      await store.updateProfile(
+                        name: name,
+                        email: email,
+                        avatarUrl: previewUrl,
+                      );
                       if (sheetContext.mounted) {
                         Navigator.of(sheetContext).pop();
                       }
@@ -1666,6 +1712,7 @@ class _SheetInputField extends StatelessWidget {
     required this.hint,
     this.keyboardType,
     this.inputFormatters,
+    this.onChanged,
   });
 
   final TextEditingController controller;
@@ -1673,6 +1720,7 @@ class _SheetInputField extends StatelessWidget {
   final String hint;
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -1682,16 +1730,17 @@ class _SheetInputField extends StatelessWidget {
         Text(label, style: AppTypography.itemTitle),
         const SizedBox(height: AppSpacing.sm),
         Container(
-          constraints: const BoxConstraints(minHeight: AppSizes.tapTarget),
+          constraints: const BoxConstraints(minHeight: 46),
           decoration: BoxDecoration(
             color: AppColors.surfaceMuted,
-            borderRadius: BorderRadius.circular(AppRadii.pill),
+            borderRadius: BorderRadius.circular(AppRadii.innerBox),
             border: AppBorders.input,
           ),
           child: TextField(
             controller: controller,
             keyboardType: keyboardType,
             inputFormatters: inputFormatters,
+            onChanged: onChanged,
             style: const TextStyle(
               fontSize: 13.5,
               color: AppColors.textPrimary,
@@ -1729,11 +1778,11 @@ class _SheetDropdown<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(minHeight: AppSizes.tapTarget),
+      constraints: const BoxConstraints(minHeight: 46),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(AppRadii.pill),
+        borderRadius: BorderRadius.circular(AppRadii.innerBox),
         border: AppBorders.input,
       ),
       child: DropdownButtonHideUnderline(

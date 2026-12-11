@@ -35,7 +35,7 @@ void showAppToast(BuildContext context, String message) {
                 vertical: 10,
               ),
               decoration: BoxDecoration(
-                color: const Color(0xE6141715),
+                color: const Color(0xEB1C1C1E),
                 borderRadius: BorderRadius.circular(AppRadii.pill),
                 boxShadow: AppShadows.heroCard,
               ),
@@ -43,7 +43,7 @@ void showAppToast(BuildContext context, String message) {
                 message,
                 textAlign: TextAlign.center,
                 style: AppTypography.buttonLabel.copyWith(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -383,7 +383,7 @@ class SectionHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: SizedBox(
-        height: 28,
+        height: 26,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.center,

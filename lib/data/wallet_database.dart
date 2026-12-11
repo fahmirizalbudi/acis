@@ -202,11 +202,20 @@ class WalletDatabase {
     required String name,
     required String email,
     required String initials,
+    String? avatarUrl,
   }) async {
     final db = await database;
+    final values = <String, Object?>{
+      'name': name,
+      'email': email,
+      'initials': initials,
+    };
+    if (avatarUrl != null && avatarUrl.isNotEmpty) {
+      values['avatar_url'] = avatarUrl;
+    }
     await db.update(
       'user_profile',
-      {'name': name, 'email': email, 'initials': initials},
+      values,
       where: 'id = 1',
     );
   }

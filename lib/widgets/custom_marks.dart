@@ -1,5 +1,7 @@
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/wallet_dummy_data.dart';
 import '../theme/app_theme.dart';
 
 class IndonesianFlagIcon extends StatelessWidget {
@@ -103,7 +105,7 @@ class NetworkOrInitialsAvatar extends StatelessWidget {
     super.key,
     required this.imageUrl,
     required this.initials,
-    this.size = 46,
+    this.size = 44,
     this.backgroundColor = AppColors.avatarFallbackBg,
   });
 
@@ -112,32 +114,162 @@ class NetworkOrInitialsAvatar extends StatelessWidget {
   final double size;
   final Color backgroundColor;
 
+  Color _resolveBgColor() {
+    if (imageUrl.startsWith('initials:')) {
+      final hex = imageUrl.substring('initials:'.length);
+      final parsed = int.tryParse('FF$hex', radix: 16);
+      if (parsed != null) return Color(parsed);
+    }
+    return backgroundColor;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final resolvedBg = _resolveBgColor();
+    final isInitialsOnly =
+        imageUrl.isEmpty || imageUrl.startsWith('initials:');
+
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: backgroundColor,
+        color: resolvedBg,
       ),
       clipBehavior: Clip.antiAlias,
-      child: Image.network(
-        imageUrl,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return Center(
-            child: Text(
-              initials,
-              style: TextStyle(
-                color: AppColors.surfaceWhite,
-                fontSize: size * 0.34,
-                fontWeight: FontWeight.w600,
+      child: isInitialsOnly
+          ? Center(
+              child: Text(
+                initials,
+                style: TextStyle(
+                  color: AppColors.surfaceWhite,
+                  fontSize: size * 0.36,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.2,
+                ),
+              ),
+            )
+          : Image.network(
+              imageUrl,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Center(
+                  child: Text(
+                    initials,
+                    style: TextStyle(
+                      color: AppColors.surfaceWhite,
+                      fontSize: size * 0.36,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                );
+              },
+            ),
+    );
+  }
+}
+
+class AvatarPickerSection extends StatelessWidget {
+  const AvatarPickerSection({
+    super.key,
+    required this.selectedAvatarUrl,
+    required this.initials,
+    required this.onAvatarSelected,
+  });
+
+  final String selectedAvatarUrl;
+  final String initials;
+  final ValueChanged<String> onAvatarSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: AppColors.accentOlive.withValues(alpha: 0.35),
+                width: 2,
               ),
             ),
-          );
-        },
-      ),
+            child: NetworkOrInitialsAvatar(
+              imageUrl: selectedAvatarUrl,
+              initials: initials.isEmpty ? 'U' : initials,
+              size: 72,
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        const Text('Pilih Foto Avatar', style: AppTypography.itemTitle),
+        const SizedBox(height: AppSpacing.sm),
+        SizedBox(
+          height: 52,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: WalletDummyData.avatarPresets.length,
+            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+            itemBuilder: (context, index) {
+              final preset = WalletDummyData.avatarPresets[index];
+              final isSelected = selectedAvatarUrl == preset;
+              return Semantics(
+                button: true,
+                label: 'Pilih Avatar ${index + 1}',
+                excludeSemantics: true,
+                child: GestureDetector(
+                  onTap: () => onAvatarSelected(preset),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    padding: const EdgeInsets.all(2.5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColors.accentOlive
+                            : AppColors.borderSubtle,
+                        width: isSelected ? 2 : 1,
+                      ),
+                    ),
+                    child: Stack(
+                      alignment: Alignment.bottomRight,
+                      children: [
+                        NetworkOrInitialsAvatar(
+                          imageUrl: preset,
+                          initials: initials.isEmpty ? 'U' : initials,
+                          size: 42,
+                        ),
+                        if (isSelected)
+                          Container(
+                            width: 16,
+                            height: 16,
+                            decoration: BoxDecoration(
+                              color: AppColors.accentOlive,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: AppColors.surfaceWhite,
+                                width: 1.5,
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: const HugeIcon(
+                              icon: HugeIcons.strokeRoundedTick01,
+                              size: 10,
+                              color: AppColors.surfaceWhite,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

@@ -43,16 +43,21 @@ void main() {
     await tester.pump();
 
     expect(find.text('Atur Profil Kamu'), findsOneWidget);
+    expect(find.text('Pilih Foto Avatar'), findsOneWidget);
     expect(find.text('Mulai Sekarang'), findsOneWidget);
 
+    await tester.tap(find.bySemanticsLabel('Pilih Avatar 2'));
+    await tester.pump();
     await tester.enterText(
-      find.byType(TextField).at(0),
+      find.byType(TextField).at(1),
       'Zachary Alpiana',
     );
     await tester.enterText(
-      find.byType(TextField).at(1),
+      find.byType(TextField).at(2),
       'zachary@email.com',
     );
+    await tester.ensureVisible(find.text('Mulai Sekarang'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Mulai Sekarang'));
     await tester.pumpAndSettle();
 
@@ -89,7 +94,8 @@ void main() {
 
     expect(find.text('Rupiah Indonesia'), findsOneWidget);
     expect(find.text('Saldo Tersedia'), findsOneWidget);
-    expect(find.text('1.503.000'), findsOneWidget);
+    expect(find.text('••••••••'), findsOneWidget);
+    expect(find.text('1.503.000'), findsNothing);
     expect(find.text('Isi Saldo'), findsOneWidget);
     expect(find.text('Pengeluaran Bulanan'), findsOneWidget);
     expect(find.text('Rp 1.025.000'), findsOneWidget);
@@ -124,17 +130,18 @@ void main() {
     expect(find.text('Profil'), findsOneWidget);
     expect(find.byType(RefreshIndicator), findsWidgets);
 
-    // Toggle balance visibility
+    // Toggle balance visibility to show
+    await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEye));
+    await tester.pumpAndSettle();
+    expect(find.text('1.503.000'), findsOneWidget);
+    expect(find.text('••••••••'), findsNothing);
+    expect(findHugeIcon(HugeIcons.strokeRoundedEyeOff), findsOneWidget);
+
+    // Toggle back to hidden
     await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEyeOff));
     await tester.pumpAndSettle();
     expect(find.text('••••••••'), findsOneWidget);
     expect(find.text('1.503.000'), findsNothing);
-    expect(findHugeIcon(HugeIcons.strokeRoundedEye), findsOneWidget);
-
-    // Toggle back
-    await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEye));
-    await tester.pumpAndSettle();
-    expect(find.text('1.503.000'), findsOneWidget);
 
     // Header stays pinned at top when body scrolls
     final headerTopBefore =
@@ -327,14 +334,15 @@ void main() {
 
     expect(find.text('Dompet Saya'), findsOneWidget);
     expect(find.text('Total Saldo Gabungan'), findsOneWidget);
-    expect(find.text('24.253.000'), findsOneWidget);
+    expect(find.text('•••••••'), findsOneWidget);
+    expect(find.text('Rp •••••••'), findsNWidgets(6));
+    expect(find.text('24.253.000'), findsNothing);
     expect(find.text('Tambah Akun'), findsOneWidget);
     expect(find.text('Akun Terhubung'), findsOneWidget);
     expect(find.text('6 Akun'), findsOneWidget);
 
     expect(find.text('Uang Tunai'), findsOneWidget);
     expect(find.text('Kas Tunai – Dompet Fisik'), findsOneWidget);
-    expect(find.text('Rp 1.503.000'), findsOneWidget);
     expect(find.text('SeaBank'), findsOneWidget);
     expect(find.text('Bank Central Asia'), findsOneWidget);
     expect(find.text('Bank Mandiri'), findsOneWidget);
@@ -348,16 +356,15 @@ void main() {
       findsNWidgets(5),
     );
 
-    await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEyeOff));
-    await tester.pumpAndSettle();
-    expect(findHugeIcon(HugeIcons.strokeRoundedEye), findsOneWidget);
-    expect(find.text('24.253.000'), findsNothing);
-    expect(find.text('•••••••'), findsOneWidget);
-    expect(find.text('Rp •••••••'), findsNWidgets(6));
-
     await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEye));
     await tester.pumpAndSettle();
+    expect(findHugeIcon(HugeIcons.strokeRoundedEyeOff), findsOneWidget);
     expect(find.text('24.253.000'), findsOneWidget);
+    expect(find.text('Rp 1.503.000'), findsOneWidget);
+
+    await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEyeOff));
+    await tester.pumpAndSettle();
+    expect(find.text('•••••••'), findsOneWidget);
   });
 
   testWidgets('My Wallet renders cleanly on tablet and desktop widths', (
@@ -397,6 +404,20 @@ void main() {
     expect(find.text('Zachary Alpiana'), findsOneWidget);
     expect(find.text('zachary.alpiana@email.com'), findsOneWidget);
     expect(find.text('Ubah'), findsOneWidget);
+
+    // Open Edit Profile sheet and verify avatar picker is available
+    await tester.tap(find.text('Ubah'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ubah Profil'), findsOneWidget);
+    expect(find.text('Pilih Foto Avatar'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Pilih Avatar 3'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Simpan Perubahan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Simpan Perubahan'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
     expect(find.text('Akun Terhubung'), findsOneWidget);
     expect(find.text('6 Akun'), findsOneWidget);
     expect(find.text('Total Transaksi'), findsOneWidget);
@@ -478,6 +499,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Beli Buku Flutter'), findsOneWidget);
+    await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEye));
+    await tester.pumpAndSettle();
     expect(find.text('1.400.000'), findsOneWidget);
 
     // Wait for Toast to dismiss before tapping bottom nav
