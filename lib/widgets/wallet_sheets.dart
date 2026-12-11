@@ -1021,11 +1021,6 @@ Future<void> showEditProfileSheet({
 }) async {
   final nameController = TextEditingController(text: store.userProfile.name);
   final emailController = TextEditingController(text: store.userProfile.email);
-  final isPreset =
-      WalletDummyData.avatarPresets.contains(store.userProfile.avatarUrl);
-  final avatarUrlController = TextEditingController(
-    text: isPreset ? '' : store.userProfile.avatarUrl,
-  );
   var selectedAvatarUrl = store.userProfile.avatarUrl;
   String? errorText;
 
@@ -1043,9 +1038,6 @@ Future<void> showEditProfileSheet({
         builder: (context, setSheetState) {
           final bottomInset = MediaQuery.viewInsetsOf(context).bottom +
               MediaQuery.paddingOf(context).bottom;
-          final customUrl = avatarUrlController.text.trim();
-          final previewUrl =
-              customUrl.isNotEmpty ? customUrl : selectedAvatarUrl;
           final previewNameParts = nameController.text
               .trim()
               .split(RegExp(r'\s+'))
@@ -1080,22 +1072,11 @@ Future<void> showEditProfileSheet({
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   AvatarPickerSection(
-                    selectedAvatarUrl: previewUrl,
+                    selectedAvatarUrl: selectedAvatarUrl,
                     initials: previewInitials,
                     onAvatarSelected: (url) {
-                      setSheetState(() {
-                        selectedAvatarUrl = url;
-                        avatarUrlController.clear();
-                      });
+                      setSheetState(() => selectedAvatarUrl = url);
                     },
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  _SheetInputField(
-                    controller: avatarUrlController,
-                    label: 'URL Foto Avatar (Opsional)',
-                    hint: 'https://...',
-                    keyboardType: TextInputType.url,
-                    onChanged: (_) => setSheetState(() {}),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   _SheetInputField(
@@ -1135,7 +1116,7 @@ Future<void> showEditProfileSheet({
                       await store.updateProfile(
                         name: name,
                         email: email,
-                        avatarUrl: previewUrl,
+                        avatarUrl: selectedAvatarUrl,
                       );
                       if (sheetContext.mounted) {
                         Navigator.of(sheetContext).pop();
@@ -1183,10 +1164,46 @@ Future<void> showCategoryFormSheet({
       Color(0xFFE66A22),
     ),
     (
+      'Kopi & Cafe',
+      HugeIcons.strokeRoundedCoffee01,
+      Color(0xFFFAF3EB),
+      Color(0xFF9A5B25),
+    ),
+    (
+      'Jajanan',
+      HugeIcons.strokeRoundedPizza01,
+      Color(0xFFFFF4E6),
+      Color(0xFFD97706),
+    ),
+    (
       'Transportasi',
       HugeIcons.strokeRoundedCar01,
       Color(0xFFEBF3FC),
       Color(0xFF1C6DD0),
+    ),
+    (
+      'Bus',
+      HugeIcons.strokeRoundedBus01,
+      Color(0xFFEAF4FF),
+      Color(0xFF2563EB),
+    ),
+    (
+      'Kereta',
+      HugeIcons.strokeRoundedTrain01,
+      Color(0xFFEEF2FF),
+      Color(0xFF4F46E5),
+    ),
+    (
+      'Perjalanan',
+      HugeIcons.strokeRoundedAirplane01,
+      Color(0xFFE0F2FE),
+      Color(0xFF0284C7),
+    ),
+    (
+      'Bensin',
+      HugeIcons.strokeRoundedFuelStation,
+      Color(0xFFFFF1F2),
+      Color(0xFFE11D48),
     ),
     (
       'Tagihan',
@@ -1195,10 +1212,58 @@ Future<void> showCategoryFormSheet({
       AppColors.spendingIcon,
     ),
     (
+      'Listrik',
+      HugeIcons.strokeRoundedFlash,
+      Color(0xFFFFF8E1),
+      Color(0xFFD97706),
+    ),
+    (
+      'Internet',
+      HugeIcons.strokeRoundedWifi01,
+      Color(0xFFECFEFF),
+      Color(0xFF0891B2),
+    ),
+    (
+      'Pulsa',
+      HugeIcons.strokeRoundedSmartPhone01,
+      Color(0xFFF0FDFA),
+      Color(0xFF0D9488),
+    ),
+    (
+      'Rumah',
+      HugeIcons.strokeRoundedHome03,
+      Color(0xFFF5F3FF),
+      Color(0xFF7C3AED),
+    ),
+    (
       'Belanja',
       HugeIcons.strokeRoundedShoppingBag01,
       AppColors.savedBg,
       AppColors.savedIcon,
+    ),
+    (
+      'Groceries',
+      HugeIcons.strokeRoundedShoppingCart01,
+      Color(0xFFF0FDF4),
+      Color(0xFF16A34A),
+    ),
+    (
+      'Toko',
+      HugeIcons.strokeRoundedStore01,
+      Color(0xFFFFF7ED),
+      Color(0xFFEA580C),
+    ),
+    (
+      'Fashion',
+      HugeIcons.strokeRoundedShirt01,
+      Color(0xFFFDF2F8),
+      Color(0xFFDB2777),
+    ),
+    (
+      'Hadiah',
+      HugeIcons.strokeRoundedGift,
+      Color(0xFFFFF1F2),
+      Color(0xFFE11D48),
     ),
     (
       'Pemasukan',
@@ -1207,22 +1272,10 @@ Future<void> showCategoryFormSheet({
       AppColors.accentOlive,
     ),
     (
-      'Umum',
-      HugeIcons.strokeRoundedDashboardSquare01,
-      Color(0xFFF2F4F3),
-      AppColors.textQuickLabel,
-    ),
-    (
       'Dompet',
-      HugeIcons.strokeRoundedWallet01,
+      HugeIcons.strokeRoundedWalletMinimal,
       AppColors.incomeBg,
       AppColors.accentDarkGreen,
-    ),
-    (
-      'Listrik',
-      HugeIcons.strokeRoundedFlash,
-      Color(0xFFFFF8E1),
-      Color(0xFFD97706),
     ),
     (
       'Tabungan',
@@ -1231,10 +1284,130 @@ Future<void> showCategoryFormSheet({
       Color(0xFF0284C7),
     ),
     (
+      'Bank',
+      HugeIcons.strokeRoundedBank,
+      Color(0xFFEFF6FF),
+      Color(0xFF1D4ED8),
+    ),
+    (
+      'Investasi',
+      HugeIcons.strokeRoundedAnalytics01,
+      Color(0xFFECFDF5),
+      Color(0xFF059669),
+    ),
+    (
+      'Koin',
+      HugeIcons.strokeRoundedCoins01,
+      Color(0xFFFEFCE8),
+      Color(0xFFCA8A04),
+    ),
+    (
+      'Kartu',
+      HugeIcons.strokeRoundedCreditCard,
+      Color(0xFFF1F5F9),
+      Color(0xFF334155),
+    ),
+    (
+      'Kerja',
+      HugeIcons.strokeRoundedBriefcase01,
+      Color(0xFFEEF2FF),
+      Color(0xFF4338CA),
+    ),
+    (
       'Transfer',
       HugeIcons.strokeRoundedArrowDataTransferHorizontal,
       Color(0xFFF3E8FF),
       Color(0xFF7E22CE),
+    ),
+    (
+      'Kesehatan',
+      HugeIcons.strokeRoundedHospital01,
+      Color(0xFFFEF2F2),
+      Color(0xFFDC2626),
+    ),
+    (
+      'Obat',
+      HugeIcons.strokeRoundedMedicine01,
+      Color(0xFFFFF1F2),
+      Color(0xFFBE123C),
+    ),
+    (
+      'Olahraga',
+      HugeIcons.strokeRoundedDumbbell01,
+      Color(0xFFF0FDF4),
+      Color(0xFF15803D),
+    ),
+    (
+      'Edukasi',
+      HugeIcons.strokeRoundedGraduationScroll,
+      Color(0xFFEFF6FF),
+      Color(0xFF2563EB),
+    ),
+    (
+      'Buku',
+      HugeIcons.strokeRoundedBookOpen01,
+      Color(0xFFFAF5FF),
+      Color(0xFF9333EA),
+    ),
+    (
+      'Teknologi',
+      HugeIcons.strokeRoundedLaptop,
+      Color(0xFFF8FAFC),
+      Color(0xFF475569),
+    ),
+    (
+      'Game',
+      HugeIcons.strokeRoundedGameController01,
+      Color(0xFFF5F3FF),
+      Color(0xFF6D28D9),
+    ),
+    (
+      'Musik',
+      HugeIcons.strokeRoundedMusicNote01,
+      Color(0xFFFDF2F8),
+      Color(0xFFBE185D),
+    ),
+    (
+      'Film',
+      HugeIcons.strokeRoundedFilm01,
+      Color(0xFFFFF7ED),
+      Color(0xFFC2410C),
+    ),
+    (
+      'Hiburan',
+      HugeIcons.strokeRoundedTicket01,
+      Color(0xFFFEFCE8),
+      Color(0xFFA16207),
+    ),
+    (
+      'Hobi',
+      HugeIcons.strokeRoundedCamera01,
+      Color(0xFFECFEFF),
+      Color(0xFF0E7490),
+    ),
+    (
+      'Servis',
+      HugeIcons.strokeRoundedWrench01,
+      Color(0xFFF4F4F5),
+      Color(0xFF52525B),
+    ),
+    (
+      'Alam',
+      HugeIcons.strokeRoundedLeaf01,
+      Color(0xFFECFDF5),
+      Color(0xFF16A34A),
+    ),
+    (
+      'Favorit',
+      HugeIcons.strokeRoundedStar,
+      Color(0xFFFEFCE8),
+      Color(0xFFEAB308),
+    ),
+    (
+      'Umum',
+      HugeIcons.strokeRoundedDashboardSquare01,
+      Color(0xFFF2F4F3),
+      AppColors.textQuickLabel,
     ),
   ];
   var selectedIconIdx = existingCategory != null

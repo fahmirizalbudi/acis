@@ -33,13 +33,7 @@ class WalletStore extends ChangeNotifier {
       List.unmodifiable(_transactions);
   bool get isInitialized => _isInitialized;
 
-  int get availableMainBalance {
-    if (_wallets.isEmpty) return 0;
-    final cash = _wallets.where((w) => w.id == 'w-cash');
-    return cash.isNotEmpty
-        ? cash.first.balanceValue
-        : _wallets.first.balanceValue;
-  }
+  int get availableMainBalance => totalCombinedBalance;
 
   int get totalCombinedBalance =>
       _wallets.fold(0, (sum, w) => sum + w.balanceValue);
@@ -66,7 +60,13 @@ class WalletStore extends ChangeNotifier {
     final m = activeReferenceMonth;
     final y = activeReferenceYear;
     return _transactions
-        .where((t) => t.month == m && t.year == y && !t.isIncome)
+        .where(
+          (t) =>
+              t.month == m &&
+              t.year == y &&
+              !t.isIncome &&
+              t.status != 'Transfer',
+        )
         .fold(0, (sum, t) => sum + t.amountValue);
   }
 

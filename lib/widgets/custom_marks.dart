@@ -1,5 +1,11 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
 
 import '../data/wallet_dummy_data.dart';
 import '../theme/app_theme.dart';
@@ -128,6 +134,37 @@ class NetworkOrInitialsAvatar extends StatelessWidget {
     final resolvedBg = _resolveBgColor();
     final isInitialsOnly =
         imageUrl.isEmpty || imageUrl.startsWith('initials:');
+    final isNetworkUrl =
+        imageUrl.startsWith('http://') || imageUrl.startsWith('https://');
+
+    Widget fallbackInitials() => Center(
+          child: Text(
+            initials,
+            style: TextStyle(
+              color: AppColors.surfaceWhite,
+              fontSize: size * 0.36,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.2,
+            ),
+          ),
+        );
+
+    final Widget content;
+    if (isInitialsOnly) {
+      content = fallbackInitials();
+    } else if (isNetworkUrl || kIsWeb) {
+      content = Image.network(
+        imageUrl,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => fallbackInitials(),
+      );
+    } else {
+      content = Image.file(
+        File(imageUrl),
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => fallbackInitials(),
+      );
+    }
 
     return Container(
       width: size,
@@ -137,40 +174,12 @@ class NetworkOrInitialsAvatar extends StatelessWidget {
         color: resolvedBg,
       ),
       clipBehavior: Clip.antiAlias,
-      child: isInitialsOnly
-          ? Center(
-              child: Text(
-                initials,
-                style: TextStyle(
-                  color: AppColors.surfaceWhite,
-                  fontSize: size * 0.36,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.2,
-                ),
-              ),
-            )
-          : Image.network(
-              imageUrl,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Center(
-                  child: Text(
-                    initials,
-                    style: TextStyle(
-                      color: AppColors.surfaceWhite,
-                      fontSize: size * 0.36,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                );
-              },
-            ),
+      child: content,
     );
   }
 }
 
-class AvatarPickerSection extends StatelessWidget {
+class AvatarPickerSection extends StatefulWidget {
   const AvatarPickerSection({
     super.key,
     required this.selectedAvatarUrl,
@@ -183,25 +192,110 @@ class AvatarPickerSection extends StatelessWidget {
   final ValueChanged<String> onAvatarSelected;
 
   @override
+  State<AvatarPickerSection> createState() => _AvatarPickerSectionState();
+}
+
+class _AvatarPickerSectionState extends State<AvatarPickerSection> {
+  bool _isUploading = false;
+
+  Future<void> _pickFromGallery() async {
+    if (_isUploading) return;
+    setState(() => _isUploading = true);
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 85,
+      );
+      if (picked == null) return;
+
+      String savedPath = picked.path;
+      if (!kIsWeb) {
+        final dbDir = await getDatabasesPath();
+        final ext = p.extension(picked.path).isNotEmpty
+            ? p.extension(picked.path)
+            : '.jpg';
+        final targetPath = p.join(
+          dbDir,
+          'avatar_${DateTime.now().millisecondsSinceEpoch}$ext',
+        );
+        await File(picked.path).copy(targetPath);
+        savedPath = targetPath;
+      }
+      widget.onAvatarSelected(savedPath);
+    } catch (_) {
+      // Abaikan jika platform tidak mendukung atau pengguna membatalkan.
+    } finally {
+      if (mounted) {
+        setState(() => _isUploading = false);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final displayInitials = widget.initials.isEmpty ? 'U' : widget.initials;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Center(
-          child: Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: AppColors.accentOlive.withValues(alpha: 0.35),
-                width: 2,
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: AppColors.accentOlive.withValues(alpha: 0.35),
+                    width: 2,
+                  ),
+                ),
+                child: NetworkOrInitialsAvatar(
+                  imageUrl: widget.selectedAvatarUrl,
+                  initials: displayInitials,
+                  size: 76,
+                ),
               ),
-            ),
-            child: NetworkOrInitialsAvatar(
-              imageUrl: selectedAvatarUrl,
-              initials: initials.isEmpty ? 'U' : initials,
-              size: 72,
-            ),
+              const SizedBox(height: AppSpacing.md),
+              Semantics(
+                button: true,
+                label: 'Upload Foto Avatar',
+                child: Material(
+                  color: AppColors.surfaceMuted,
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
+                  child: InkWell(
+                    onTap: _isUploading ? null : _pickFromGallery,
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                        vertical: AppSpacing.sm,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const HugeIcon(
+                            icon: HugeIcons.strokeRoundedImage01,
+                            size: 16,
+                            color: AppColors.accentDarkGreen,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            _isUploading ? 'Mengunggah...' : 'Upload Foto',
+                            style: AppTypography.buttonLabel.copyWith(
+                              color: AppColors.accentDarkGreen,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -215,13 +309,13 @@ class AvatarPickerSection extends StatelessWidget {
             separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
             itemBuilder: (context, index) {
               final preset = WalletDummyData.avatarPresets[index];
-              final isSelected = selectedAvatarUrl == preset;
+              final isSelected = widget.selectedAvatarUrl == preset;
               return Semantics(
                 button: true,
                 label: 'Pilih Avatar ${index + 1}',
                 excludeSemantics: true,
                 child: GestureDetector(
-                  onTap: () => onAvatarSelected(preset),
+                  onTap: () => widget.onAvatarSelected(preset),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 160),
                     padding: const EdgeInsets.all(2.5),
@@ -239,7 +333,7 @@ class AvatarPickerSection extends StatelessWidget {
                       children: [
                         NetworkOrInitialsAvatar(
                           imageUrl: preset,
-                          initials: initials.isEmpty ? 'U' : initials,
+                          initials: displayInitials,
                           size: 42,
                         ),
                         if (isSelected)

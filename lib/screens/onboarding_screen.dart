@@ -22,7 +22,6 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _avatarUrlController = TextEditingController();
   String _selectedAvatarUrl = WalletDummyData.defaultAvatarUrl;
   String? _errorText;
   bool _isSubmitting = false;
@@ -31,7 +30,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
-    _avatarUrlController.dispose();
     super.dispose();
   }
 
@@ -61,11 +59,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _errorText = null;
       _isSubmitting = true;
     });
-    final customUrl = _avatarUrlController.text.trim();
     await widget.store.createProfile(
       name: name,
       email: email,
-      avatarUrl: customUrl.isNotEmpty ? customUrl : _selectedAvatarUrl,
+      avatarUrl: _selectedAvatarUrl,
     );
   }
 
@@ -109,11 +106,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         shape: BoxShape.circle,
                         boxShadow: AppShadows.iconButton,
                       ),
-                      alignment: Alignment.center,
-                      child: const HugeIcon(
-                        icon: HugeIcons.strokeRoundedWallet01,
-                        size: 22,
-                        color: AppColors.accentDarkGreen,
+                      clipBehavior: Clip.antiAlias,
+                      child: Image.asset(
+                        'assets/images/logo_2.png',
+                        width: AppSizes.headerBarHeight,
+                        height: AppSizes.headerBarHeight,
+                        fit: BoxFit.cover,
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),
@@ -123,7 +121,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Text(
-                            'Dompet Digital',
+                            'Acis: Money Manager',
                             style: AppTypography.subtitle,
                           ),
                           Text(
@@ -153,29 +151,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                       const SizedBox(height: AppSpacing.xl),
                       AvatarPickerSection(
-                        selectedAvatarUrl: _avatarUrlController.text.trim().isNotEmpty
-                            ? _avatarUrlController.text.trim()
-                            : _selectedAvatarUrl,
+                        selectedAvatarUrl: _selectedAvatarUrl,
                         initials: _previewInitials(),
                         onAvatarSelected: (url) {
-                          setState(() {
-                            _selectedAvatarUrl = url;
-                            _avatarUrlController.clear();
-                          });
+                          setState(() => _selectedAvatarUrl = url);
                         },
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      const Text(
-                        'URL Foto Avatar (Opsional)',
-                        style: AppTypography.itemTitle,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      _OnboardingTextField(
-                        controller: _avatarUrlController,
-                        hint: 'https://...',
-                        icon: HugeIcons.strokeRoundedImage01,
-                        keyboardType: TextInputType.url,
-                        onChanged: (_) => setState(() {}),
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       const Text('Nama Lengkap', style: AppTypography.itemTitle),

@@ -42,18 +42,20 @@ void main() {
     await tester.pumpWidget(EWalletApp(store: store));
     await tester.pump();
 
+    expect(find.text('Acis: Money Manager'), findsOneWidget);
     expect(find.text('Atur Profil Kamu'), findsOneWidget);
+    expect(find.text('Upload Foto'), findsOneWidget);
     expect(find.text('Pilih Foto Avatar'), findsOneWidget);
     expect(find.text('Mulai Sekarang'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Pilih Avatar 2'));
     await tester.pump();
     await tester.enterText(
-      find.byType(TextField).at(1),
+      find.byType(TextField).at(0),
       'Zachary Alpiana',
     );
     await tester.enterText(
-      find.byType(TextField).at(2),
+      find.byType(TextField).at(1),
       'zachary@email.com',
     );
     await tester.ensureVisible(find.text('Mulai Sekarang'));
@@ -130,10 +132,10 @@ void main() {
     expect(find.text('Profil'), findsOneWidget);
     expect(find.byType(RefreshIndicator), findsWidgets);
 
-    // Toggle balance visibility to show
+    // Toggle balance visibility to show combined wallet balance
     await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEye));
     await tester.pumpAndSettle();
-    expect(find.text('1.503.000'), findsOneWidget);
+    expect(find.text('24.253.000'), findsOneWidget);
     expect(find.text('••••••••'), findsNothing);
     expect(findHugeIcon(HugeIcons.strokeRoundedEyeOff), findsOneWidget);
 
@@ -141,7 +143,7 @@ void main() {
     await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEyeOff));
     await tester.pumpAndSettle();
     expect(find.text('••••••••'), findsOneWidget);
-    expect(find.text('1.503.000'), findsNothing);
+    expect(find.text('24.253.000'), findsNothing);
 
     // Header stays pinned at top when body scrolls
     final headerTopBefore =
@@ -157,6 +159,13 @@ void main() {
 
     // Quick access 'Anggaran' shows Android-style Coming Soon toast
     await tester.tap(findHugeIcon(HugeIcons.strokeRoundedPiggyBank));
+    await tester.pump();
+    expect(find.text('Coming Soon'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    // Scan QR button also shows Coming Soon toast
+    await tester.tap(find.bySemanticsLabel('Scan QR'));
     await tester.pump();
     expect(find.text('Coming Soon'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
@@ -353,7 +362,7 @@ void main() {
       find.byWidgetPredicate(
         (w) => w is SvgPicture && w.bytesLoader is SvgAssetLoader,
       ),
-      findsNWidgets(5),
+      findsNWidgets(6),
     );
 
     await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEye));
@@ -501,7 +510,7 @@ void main() {
     expect(find.text('Beli Buku Flutter'), findsOneWidget);
     await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEye));
     await tester.pumpAndSettle();
-    expect(find.text('1.400.000'), findsOneWidget);
+    expect(find.text('24.150.000'), findsOneWidget);
 
     // Wait for Toast to dismiss before tapping bottom nav
     await tester.pump(const Duration(seconds: 3));
@@ -517,6 +526,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('DANA').first);
     await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(3), '500000');
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Simpan Akun'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Simpan Akun'));
@@ -524,8 +535,15 @@ void main() {
     expect(find.text('7 Akun'), findsOneWidget);
     expect(find.text('DANA'), findsOneWidget);
 
-    // Wait for Toast to dismiss, then tap DANA to edit & delete
+    // Verify new wallet balance links directly to Home's Saldo Tersedia
     await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Beranda'));
+    await tester.pumpAndSettle();
+    expect(find.text('24.650.000'), findsOneWidget);
+
+    // Return to Dompet, then tap DANA to edit & delete
+    await tester.tap(find.text('Dompet'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('DANA'));
     await tester.pumpAndSettle();

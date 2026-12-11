@@ -235,8 +235,8 @@ class _WalletItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final logo =
-        item.logoSlug != null ? IdnFinLogos.get(item.logoSlug!) : null;
+    final logo = IdnFinLogos.get(item.logoSlug ?? 'contactless') ??
+        IdnFinLogos.get('contactless');
 
     return Material(
       color: AppColors.surfaceWhite,

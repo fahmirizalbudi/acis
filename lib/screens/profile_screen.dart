@@ -282,7 +282,7 @@ class _ProfileHeaderCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _ProfileStatItem(
-                  icon: HugeIcons.strokeRoundedWallet01,
+                  icon: HugeIcons.strokeRoundedWalletMinimal,
                   iconBg: AppColors.accentOliveTint,
                   iconColor: AppColors.accentOlive,
                   label: 'Akun Terhubung',

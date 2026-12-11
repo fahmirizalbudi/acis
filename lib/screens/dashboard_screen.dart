@@ -229,19 +229,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: WalletBottomNav(
                   selectedIndex: _selectedNavIndex,
                   onItemSelected: _navigateToTab,
-                  onScanTap: () {
-                    if (_store.wallets.isEmpty) {
-                      _showActionFeedback(
-                        'Tambahkan akun dompet terlebih dahulu',
-                      );
-                      return;
-                    }
-                    showScanQrisSheet(
-                      context: context,
-                      store: _store,
-                      onSuccess: _showActionFeedback,
-                    );
-                  },
+                  onScanTap: () => _showActionFeedback('Coming Soon'),
                 ),
               ),
             ],

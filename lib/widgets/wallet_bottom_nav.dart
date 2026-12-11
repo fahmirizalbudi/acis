@@ -71,7 +71,7 @@ class WalletBottomNav extends StatelessWidget {
                   Expanded(
                     child: _NavItem(
                       label: 'Dompet',
-                      icon: HugeIcons.strokeRoundedWallet01,
+                      icon: HugeIcons.strokeRoundedWalletMinimal,
                       isActive: selectedIndex == 2,
                       onTap: () => onItemSelected(2),
                     ),
