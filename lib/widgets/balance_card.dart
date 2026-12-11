@@ -8,12 +8,18 @@ import 'design_system.dart';
 class BalanceCard extends StatelessWidget {
   const BalanceCard({
     super.key,
+    required this.availableBalance,
+    required this.monthlySpending,
+    required this.monthlyIncome,
     required this.isBalanceHidden,
     required this.onToggleVisibility,
     required this.onTopUpTap,
     required this.screenWidth,
   });
 
+  final int availableBalance;
+  final int monthlySpending;
+  final int monthlyIncome;
   final bool isBalanceHidden;
   final VoidCallback onToggleVisibility;
   final VoidCallback onTopUpTap;
@@ -62,9 +68,7 @@ class BalanceCard extends StatelessWidget {
                           child: Text(
                             isBalanceHidden
                                 ? '••••••••'
-                                : WalletDummyData.formatIdr(
-                                    WalletDummyData.availableMainBalance,
-                                  ),
+                                : WalletDummyData.formatIdr(availableBalance),
                             key: ValueKey<bool>(isBalanceHidden),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -89,16 +93,14 @@ class BalanceCard extends StatelessWidget {
                 iconBg: AppColors.spendingBg,
                 iconColor: AppColors.spendingIcon,
                 label: 'Pengeluaran Bulanan',
-                value:
-                    'Rp ${WalletDummyData.formatIdr(WalletDummyData.monthlySpending)}',
+                value: 'Rp ${WalletDummyData.formatIdr(monthlySpending)}',
               );
               final incomeStat = _StatItem(
                 icon: HugeIcons.strokeRoundedMoneyReceive01,
                 iconBg: AppColors.incomeBg,
                 iconColor: AppColors.accentDarkGreen,
                 label: 'Pemasukan Bulan Ini',
-                value:
-                    'Rp ${WalletDummyData.formatIdr(WalletDummyData.monthlyIncome)}',
+                value: 'Rp ${WalletDummyData.formatIdr(monthlyIncome)}',
               );
 
               if (stackSingleColumn) {

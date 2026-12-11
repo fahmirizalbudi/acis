@@ -2,17 +2,20 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/wallet_dummy_data.dart';
+import '../data/wallet_store.dart';
 import '../theme/app_theme.dart';
 import 'design_system.dart';
 
 class RecentTransactionsSection extends StatelessWidget {
   const RecentTransactionsSection({
     super.key,
+    required this.store,
     required this.screenWidth,
     required this.onSeeAllTap,
     required this.onTransactionTap,
   });
 
+  final WalletStore store;
   final double screenWidth;
   final VoidCallback onSeeAllTap;
   final ValueChanged<WalletTransactionData> onTransactionTap;
@@ -20,7 +23,7 @@ class RecentTransactionsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDesktop = screenWidth >= 960;
-    final recentItems = WalletDummyData.transactions.take(3).toList();
+    final recentItems = store.transactions.take(3).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,7 +61,14 @@ class RecentTransactionsSection extends StatelessWidget {
             ),
           ),
         ),
-        if (isDesktop)
+        if (recentItems.isEmpty)
+          const EmptyStateCard(
+            icon: HugeIcons.strokeRoundedArrowDataTransferHorizontal,
+            title: 'Belum ada transaksi',
+            subtitle:
+                'Catat pemasukan atau pengeluaran pertamamu melalui Akses Cepat.',
+          )
+        else if (isDesktop)
           Row(
             children: [
               for (var i = 0; i < recentItems.length; i++) ...[
@@ -66,6 +76,7 @@ class RecentTransactionsSection extends StatelessWidget {
                 Expanded(
                   child: TransactionListTile(
                     item: recentItems[i],
+                    category: store.categoryById(recentItems[i].categoryId),
                     isCard: true,
                     onTap: () => onTransactionTap(recentItems[i]),
                   ),
@@ -80,6 +91,7 @@ class RecentTransactionsSection extends StatelessWidget {
                 if (i > 0) const SizedBox(height: 10),
                 TransactionListTile(
                   item: recentItems[i],
+                  category: store.categoryById(recentItems[i].categoryId),
                   isCard: false,
                   onTap: () => onTransactionTap(recentItems[i]),
                 ),

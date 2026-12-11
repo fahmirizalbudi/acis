@@ -40,6 +40,7 @@ class WalletTransactionData {
     required this.id,
     required this.title,
     required this.categoryId,
+    this.walletId = 'w-cash',
     required this.dateGroup,
     required this.timeLabel,
     required this.amountValue,
@@ -52,6 +53,7 @@ class WalletTransactionData {
   final String id;
   final String title;
   final String categoryId;
+  final String walletId;
   final String dateGroup;
   final String timeLabel;
   final int amountValue;
@@ -89,12 +91,14 @@ class ConnectedWalletData {
 class WalletDummyData {
   WalletDummyData._();
 
+  static const String defaultAvatarUrl =
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80';
+
   static const UserProfileData userProfile = UserProfileData(
     name: 'Zachary Alpiana',
     email: 'zachary.alpiana@email.com',
     initials: 'ZA',
-    avatarUrl:
-        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+    avatarUrl: defaultAvatarUrl,
   );
 
   static const int availableMainBalance = 1503000;

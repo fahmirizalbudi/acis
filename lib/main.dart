@@ -1,10 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'data/wallet_store.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -12,19 +14,67 @@ void main() {
       statusBarIconBrightness: Brightness.dark,
     ),
   );
-  runApp(const EWalletApp());
+  final store = WalletStore();
+  await store.init();
+  runApp(EWalletApp(store: store));
 }
 
-class EWalletApp extends StatelessWidget {
-  const EWalletApp({super.key});
+class EWalletApp extends StatefulWidget {
+  const EWalletApp({super.key, this.store});
+
+  final WalletStore? store;
+
+  @override
+  State<EWalletApp> createState() => _EWalletAppState();
+}
+
+class _EWalletAppState extends State<EWalletApp> {
+  late final WalletStore _store;
+  late final bool _ownsStore;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsStore = widget.store == null;
+    _store = widget.store ?? WalletStore();
+    if (!_store.isInitialized) {
+      _store.init();
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_ownsStore) {
+      _store.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Dompet Digital - Zachary Alpiana',
+      title: 'Dompet Digital',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
-      home: const DashboardScreen(),
+      home: AnimatedBuilder(
+        animation: _store,
+        builder: (context, _) {
+          return AnimatedSwitcher(
+            duration: const Duration(milliseconds: 240),
+            switchInCurve: Curves.easeOut,
+            switchOutCurve: Curves.easeIn,
+            child: _store.hasProfile
+                ? DashboardScreen(
+                    key: const ValueKey<String>('dashboard'),
+                    store: _store,
+                  )
+                : OnboardingScreen(
+                    key: const ValueKey<String>('onboarding'),
+                    store: _store,
+                  ),
+          );
+        },
+      ),
     );
   }
 }

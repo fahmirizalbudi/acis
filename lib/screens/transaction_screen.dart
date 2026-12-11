@@ -2,6 +2,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/wallet_dummy_data.dart';
+import '../data/wallet_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/design_system.dart';
 
@@ -20,6 +21,7 @@ class TxHistoryGroup {
 class TransactionHistoryView extends StatefulWidget {
   const TransactionHistoryView({
     super.key,
+    required this.store,
     required this.screenWidth,
     required this.topInset,
     required this.isDesktop,
@@ -28,6 +30,7 @@ class TransactionHistoryView extends StatefulWidget {
     required this.onTransactionTap,
   });
 
+  final WalletStore store;
   final double screenWidth;
   final double topInset;
   final bool isDesktop;
@@ -69,7 +72,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
     final query = _searchQuery.trim().toLowerCase();
     final groupedMap = <String, List<WalletTransactionData>>{};
 
-    for (final tx in WalletDummyData.transactions) {
+    for (final tx in widget.store.transactions) {
       final matchesMonth =
           _selectedMonth == null || tx.month == _selectedMonth;
       final matchesYear = _selectedYear == null || tx.year == _selectedYear;
@@ -78,7 +81,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
         TxFilterType.income => tx.isIncome,
         TxFilterType.expense => !tx.isIncome,
       };
-      final category = WalletDummyData.categoryById(tx.categoryId);
+      final category = widget.store.categoryById(tx.categoryId);
       final matchesQuery = query.isEmpty ||
           tx.title.toLowerCase().contains(query) ||
           category.name.toLowerCase().contains(query);
@@ -94,7 +97,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
   }
 
   void _openPeriodFilterSheet() {
-    final availableYears = WalletDummyData.transactions
+    final availableYears = widget.store.transactions
         .map((t) => t.year)
         .toSet()
         .toList()
@@ -275,6 +278,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _MonthlyAnalyticsCard(
+            transactions: widget.store.transactions,
             screenWidth: screenWidth,
             selectedYear: _selectedYear ?? 2025,
             selectedMonth: _selectedMonth,
@@ -291,20 +295,23 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
             duration: const Duration(milliseconds: 200),
             switchInCurve: Curves.easeOut,
             switchOutCurve: Curves.easeIn,
-            child: filteredGroups.isEmpty
-                ? const Padding(
-                    key: ValueKey<String>('empty-tx'),
-                    padding: EdgeInsets.symmetric(
-                      vertical: 36,
-                      horizontal: AppSpacing.lg,
-                    ),
-                    child: Text(
-                      'Tidak ada transaksi yang sesuai filter.',
-                      textAlign: TextAlign.center,
-                      style: AppTypography.subtitle,
-                    ),
+            child: widget.store.transactions.isEmpty
+                ? const EmptyStateCard(
+                    key: ValueKey<String>('empty-all-tx'),
+                    icon: HugeIcons.strokeRoundedArrowDataTransferHorizontal,
+                    title: 'Belum ada riwayat transaksi',
+                    subtitle:
+                        'Transaksi yang kamu catat dari Beranda atau Scan QR akan muncul di sini.',
                   )
-                : Column(
+                : filteredGroups.isEmpty
+                    ? const EmptyStateCard(
+                        key: ValueKey<String>('empty-filter-tx'),
+                        icon: HugeIcons.strokeRoundedSearch01,
+                        title: 'Tidak ada transaksi yang sesuai filter',
+                        subtitle:
+                            'Coba ubah kata kunci pencarian atau filter periode.',
+                      )
+                    : Column(
                     key: ValueKey<String>(
                       '${_activeFilter.name}-$_selectedMonth-$_selectedYear-${filteredGroups.length}',
                     ),
@@ -313,6 +320,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                       for (var i = 0; i < filteredGroups.length; i++) ...[
                         if (i > 0) const SizedBox(height: AppSpacing.xxl),
                         _TransactionGroupSection(
+                          store: widget.store,
                           group: filteredGroups[i],
                           screenWidth: screenWidth,
                           onTransactionTap: widget.onTransactionTap,
@@ -428,12 +436,14 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
 
 class _MonthlyAnalyticsCard extends StatelessWidget {
   const _MonthlyAnalyticsCard({
+    required this.transactions,
     required this.screenWidth,
     required this.selectedYear,
     required this.selectedMonth,
     required this.onMonthTap,
   });
 
+  final List<WalletTransactionData> transactions;
   final double screenWidth;
   final int selectedYear;
   final int? selectedMonth;
@@ -467,7 +477,7 @@ class _MonthlyAnalyticsCard extends StatelessWidget {
     for (final m in months) {
       var inc = 0;
       var exp = 0;
-      for (final tx in WalletDummyData.transactions) {
+      for (final tx in transactions) {
         if (tx.year == selectedYear && tx.month == m) {
           if (tx.isIncome) {
             inc += tx.amountValue;
@@ -792,11 +802,13 @@ class _FilterPill extends StatelessWidget {
 
 class _TransactionGroupSection extends StatelessWidget {
   const _TransactionGroupSection({
+    required this.store,
     required this.group,
     required this.screenWidth,
     required this.onTransactionTap,
   });
 
+  final WalletStore store;
   final TxHistoryGroup group;
   final double screenWidth;
   final ValueChanged<WalletTransactionData> onTransactionTap;
@@ -828,6 +840,7 @@ class _TransactionGroupSection extends StatelessWidget {
                 if (i > 0) const SizedBox(height: 10),
                 TransactionListTile(
                   item: group.items[i],
+                  category: store.categoryById(group.items[i].categoryId),
                   isCard: false,
                   onTap: () => onTransactionTap(group.items[i]),
                 ),
@@ -853,6 +866,7 @@ class _TransactionGroupSection extends StatelessWidget {
             Expanded(
               child: TransactionListTile(
                 item: item,
+                category: store.categoryById(item.categoryId),
                 isCard: true,
                 onTap: () => onTransactionTap(item),
               ),

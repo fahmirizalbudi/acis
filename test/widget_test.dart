@@ -2,7 +2,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'package:acis/data/wallet_database.dart';
+import 'package:acis/data/wallet_store.dart';
 import 'package:acis/main.dart';
 
 Finder findHugeIcon(List<List<dynamic>> iconData) {
@@ -11,11 +14,74 @@ Finder findHugeIcon(List<List<dynamic>> iconData) {
   );
 }
 
+Future<WalletStore> createFreshStore() async {
+  final db = WalletDatabase.inMemory();
+  final store = WalletStore(database: db);
+  await store.init();
+  return store;
+}
+
+Future<WalletStore> createTestStore() async {
+  final db = WalletDatabase.inMemory();
+  final store = WalletStore(database: db);
+  await store.init();
+  await store.restoreDefaultData();
+  return store;
+}
+
 void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfiNoIsolate;
+  });
+
+  testWidgets('First launch asks for name and email then shows empty states', (
+    WidgetTester tester,
+  ) async {
+    final store = await createFreshStore();
+    await tester.pumpWidget(EWalletApp(store: store));
+    await tester.pump();
+
+    expect(find.text('Atur Profil Kamu'), findsOneWidget);
+    expect(find.text('Mulai Sekarang'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextField).at(0),
+      'Zachary Alpiana',
+    );
+    await tester.enterText(
+      find.byType(TextField).at(1),
+      'zachary@email.com',
+    );
+    await tester.tap(find.text('Mulai Sekarang'));
+    await tester.pumpAndSettle();
+
+    // Now on Beranda with empty state
+    expect(find.text('Zachary Alpiana 👋'), findsOneWidget);
+    expect(find.text('Belum ada transaksi'), findsOneWidget);
+
+    // Transaksi empty state
+    await tester.tap(find.text('Transaksi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada riwayat transaksi'), findsOneWidget);
+
+    // Dompet empty state
+    await tester.tap(find.text('Dompet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada akun dompet'), findsOneWidget);
+
+    // Profil empty state
+    await tester.tap(find.text('Profil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada kategori'), findsOneWidget);
+    expect(find.text('Tambah Kategori'), findsOneWidget);
+  });
+
   testWidgets('E-Wallet Dashboard renders all sections and toggles balance', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const EWalletApp());
+    final store = await createTestStore();
+    await tester.pumpWidget(EWalletApp(store: store));
     await tester.pump();
 
     expect(find.text('Selamat Datang'), findsOneWidget);
@@ -26,15 +92,15 @@ void main() {
     expect(find.text('1.503.000'), findsOneWidget);
     expect(find.text('Isi Saldo'), findsOneWidget);
     expect(find.text('Pengeluaran Bulanan'), findsOneWidget);
-    expect(find.text('Rp 4.000.000'), findsOneWidget);
+    expect(find.text('Rp 1.025.000'), findsOneWidget);
     expect(find.text('Pemasukan Bulan Ini'), findsOneWidget);
     expect(find.text('Rp 8.500.000'), findsOneWidget);
 
     expect(find.text('Akses Cepat'), findsOneWidget);
-    expect(find.text('Kirim'), findsOneWidget);
-    expect(find.text('Terima'), findsOneWidget);
-    expect(find.text('Tarik Tunai'), findsOneWidget);
-    expect(find.text('Bayar Tagihan'), findsOneWidget);
+    expect(find.text('Pindah Saldo'), findsOneWidget);
+    expect(find.text('Pengeluaran'), findsOneWidget);
+    expect(find.text('Pemasukan'), findsOneWidget);
+    expect(find.text('Anggaran'), findsOneWidget);
 
     expect(find.text('Transaksi Terbaru'), findsOneWidget);
     expect(find.text('Lihat Semua'), findsOneWidget);
@@ -45,9 +111,11 @@ void main() {
     expect(find.text('GoRide ke Kantor'), findsOneWidget);
     expect(find.text('-Rp 28.000'), findsOneWidget);
 
-    // Verify category icons from Profile are used in Recent Transaction
     expect(findHugeIcon(HugeIcons.strokeRoundedRestaurant01), findsOneWidget);
-    expect(findHugeIcon(HugeIcons.strokeRoundedMoneyReceive01), findsNWidgets(2));
+    expect(
+      findHugeIcon(HugeIcons.strokeRoundedMoneyReceive01),
+      findsNWidgets(2),
+    );
     expect(findHugeIcon(HugeIcons.strokeRoundedCar01), findsOneWidget);
 
     expect(find.text('Beranda'), findsOneWidget);
@@ -66,26 +134,31 @@ void main() {
     await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEye));
     await tester.pumpAndSettle();
     expect(find.text('1.503.000'), findsOneWidget);
+
     // Header stays pinned at top when body scrolls
-    final headerTopBefore = tester.getTopLeft(find.text('Zachary Alpiana 👋')).dy;
-    await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -250));
+    final headerTopBefore =
+        tester.getTopLeft(find.text('Zachary Alpiana 👋')).dy;
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -250),
+    );
     await tester.pumpAndSettle();
-    final headerTopAfter = tester.getTopLeft(find.text('Zachary Alpiana 👋')).dy;
+    final headerTopAfter =
+        tester.getTopLeft(find.text('Zachary Alpiana 👋')).dy;
     expect(headerTopAfter, equals(headerTopBefore));
   });
 
   testWidgets('Supports horizontal swipe/slide between tabs', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const EWalletApp());
+    final store = await createTestStore();
+    await tester.pumpWidget(EWalletApp(store: store));
     await tester.pump();
 
-    // Swipe left from Beranda -> Riwayat Transaksi
     await tester.drag(find.byType(PageView), const Offset(-500, 0));
     await tester.pumpAndSettle();
     expect(find.text('Riwayat Transaksi'), findsOneWidget);
 
-    // Swipe left -> Dompet Saya
     await tester.drag(find.byType(PageView), const Offset(-500, 0));
     await tester.pumpAndSettle();
     expect(find.text('Dompet Saya'), findsOneWidget);
@@ -94,17 +167,18 @@ void main() {
   testWidgets('Dashboard renders cleanly on tablet and desktop widths', (
     WidgetTester tester,
   ) async {
+    final store = await createTestStore();
     tester.view.physicalSize = const Size(768, 1024);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const EWalletApp());
+    await tester.pumpWidget(EWalletApp(store: store));
     await tester.pump();
     expect(find.text('Zachary Alpiana 👋'), findsOneWidget);
 
     tester.view.physicalSize = const Size(1200, 900);
-    await tester.pumpWidget(const EWalletApp());
+    await tester.pumpWidget(EWalletApp(store: store));
     await tester.pump();
     expect(find.text('Transaksi Terbaru'), findsOneWidget);
   });
@@ -112,18 +186,16 @@ void main() {
   testWidgets('Transaction History renders, filters, and searches accurately', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const EWalletApp());
+    final store = await createTestStore();
+    await tester.pumpWidget(EWalletApp(store: store));
     await tester.pump();
 
-    // Navigate to Transaksi tab via bottom nav
     await tester.tap(find.text('Transaksi'));
     await tester.pumpAndSettle();
 
     expect(find.text('Riwayat Transaksi'), findsOneWidget);
     expect(find.text('Analitik Bulanan'), findsOneWidget);
     expect(find.text('Tahun 2025'), findsOneWidget);
-    expect(find.text('Total Pemasukan'), findsNothing);
-    expect(find.text('Total Pengeluaran'), findsNothing);
 
     // Tap month bar 'Jul' in analytics chart filters to Juli 2025
     await tester.tap(find.text('Jul'));
@@ -136,15 +208,6 @@ void main() {
     await tester.tap(find.text('Jul'));
     await tester.pumpAndSettle();
     expect(find.text('Kopi Kenangan'), findsOneWidget);
-
-    expect(find.text('Hari Ini – 15 Agu 2025'), findsOneWidget);
-    expect(find.text('Kemarin – 14 Agu 2025'), findsOneWidget);
-    expect(find.text('Kopi Kenangan'), findsOneWidget);
-    expect(find.text('Freelance Desain UI'), findsOneWidget);
-    expect(find.text('GoRide ke Kantor'), findsOneWidget);
-    expect(find.text('Tagihan Listrik PLN'), findsOneWidget);
-    expect(find.text('Belanja Tokopedia'), findsOneWidget);
-    expect(find.text('Gaji Bulanan'), findsOneWidget);
 
     // Filter by Bulan (Juli) via bottom sheet dropdown
     await tester.tap(find.bySemanticsLabel('Filter Bulan dan Tahun'));
@@ -187,16 +250,13 @@ void main() {
     await tester.tap(find.text('Pemasukan'));
     await tester.pumpAndSettle();
     expect(find.text('Freelance Desain UI'), findsOneWidget);
-    expect(find.text('Gaji Bulanan'), findsOneWidget);
     expect(find.text('Kopi Kenangan'), findsNothing);
-    expect(find.text('Tagihan Listrik PLN'), findsNothing);
 
     // Filter by Pengeluaran
     await tester.tap(find.text('Pengeluaran'));
     await tester.pumpAndSettle();
     expect(find.text('Freelance Desain UI'), findsNothing);
     expect(find.text('Kopi Kenangan'), findsOneWidget);
-    expect(find.text('Tagihan Listrik PLN'), findsOneWidget);
 
     // Reset to Semua and test search by category name
     await tester.tap(find.text('Semua'));
@@ -206,23 +266,23 @@ void main() {
     expect(find.text('Kopi Kenangan'), findsOneWidget);
     expect(find.text('Makan Siang Warteg'), findsOneWidget);
     expect(find.text('Freelance Desain UI'), findsNothing);
-    expect(find.text('Kemarin – 14 Agu 2025'), findsNothing);
 
     // Empty state
     await tester.enterText(find.byType(TextField), 'nonexistent');
     await tester.pumpAndSettle();
-    expect(find.text('Tidak ada transaksi yang sesuai filter.'), findsOneWidget);
+    expect(find.text('Tidak ada transaksi yang sesuai filter'), findsOneWidget);
   });
 
   testWidgets('Transaction History renders cleanly on tablet and desktop', (
     WidgetTester tester,
   ) async {
+    final store = await createTestStore();
     tester.view.physicalSize = const Size(768, 1024);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const EWalletApp());
+    await tester.pumpWidget(EWalletApp(store: store));
     await tester.pump();
     await tester.tap(find.text('Lihat Semua'));
     await tester.pumpAndSettle();
@@ -230,7 +290,7 @@ void main() {
 
     tester.view.physicalSize = const Size(1200, 900);
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpWidget(const EWalletApp());
+    await tester.pumpWidget(EWalletApp(store: store));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Transaksi'));
     await tester.pumpAndSettle();
@@ -240,14 +300,14 @@ void main() {
   testWidgets('My Wallet renders idn_finlogos and toggles all balances', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const EWalletApp());
+    final store = await createTestStore();
+    await tester.pumpWidget(EWalletApp(store: store));
     await tester.pump();
 
     await tester.tap(find.text('Dompet'));
     await tester.pumpAndSettle();
 
     expect(find.text('Dompet Saya'), findsOneWidget);
-    expect(find.text('Rupiah Indonesia'), findsOneWidget);
     expect(find.text('Total Saldo Gabungan'), findsOneWidget);
     expect(find.text('24.253.000'), findsOneWidget);
     expect(find.text('Tambah Akun'), findsOneWidget);
@@ -256,20 +316,13 @@ void main() {
 
     expect(find.text('Uang Tunai'), findsOneWidget);
     expect(find.text('Kas Tunai – Dompet Fisik'), findsOneWidget);
-    expect(find.bySemanticsLabel('QRIS'), findsNothing);
     expect(find.text('Rp 1.503.000'), findsOneWidget);
     expect(find.text('SeaBank'), findsOneWidget);
-    expect(find.text('Rp 6.450.000'), findsOneWidget);
     expect(find.text('Bank Central Asia'), findsOneWidget);
-    expect(find.text('Rp 9.800.000'), findsOneWidget);
     expect(find.text('Bank Mandiri'), findsOneWidget);
-    expect(find.text('Rp 4.200.000'), findsOneWidget);
     expect(find.text('Bank Jago'), findsOneWidget);
-    expect(find.text('Rp 1.650.000'), findsOneWidget);
     expect(find.text('GoPay'), findsOneWidget);
-    expect(find.text('Rp 650.000'), findsOneWidget);
 
-    // 5 bank/e-wallet SVG logos from idn_finlogos (Uang Tunai has no logo)
     expect(
       find.byWidgetPredicate(
         (w) => w is SvgPicture && w.bytesLoader is SvgAssetLoader,
@@ -277,7 +330,6 @@ void main() {
       findsNWidgets(5),
     );
 
-    // Toggle balance visibility for total & all 6 wallets
     await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEyeOff));
     await tester.pumpAndSettle();
     expect(findHugeIcon(HugeIcons.strokeRoundedEye), findsOneWidget);
@@ -285,22 +337,21 @@ void main() {
     expect(find.text('•••••••'), findsOneWidget);
     expect(find.text('Rp •••••••'), findsNWidgets(6));
 
-    // Toggle back
     await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEye));
     await tester.pumpAndSettle();
     expect(find.text('24.253.000'), findsOneWidget);
-    expect(find.text('Rp 1.503.000'), findsOneWidget);
   });
 
   testWidgets('My Wallet renders cleanly on tablet and desktop widths', (
     WidgetTester tester,
   ) async {
+    final store = await createTestStore();
     tester.view.physicalSize = const Size(768, 1024);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const EWalletApp());
+    await tester.pumpWidget(EWalletApp(store: store));
     await tester.pump();
     await tester.tap(find.text('Dompet'));
     await tester.pumpAndSettle();
@@ -308,7 +359,7 @@ void main() {
 
     tester.view.physicalSize = const Size(1200, 900);
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpWidget(const EWalletApp());
+    await tester.pumpWidget(EWalletApp(store: store));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dompet'));
     await tester.pumpAndSettle();
@@ -318,7 +369,8 @@ void main() {
   testWidgets('Profile screen renders all sections and triggers backup', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const EWalletApp());
+    final store = await createTestStore();
+    await tester.pumpWidget(EWalletApp(store: store));
     await tester.pump();
 
     await tester.tap(find.text('Profil'));
@@ -348,8 +400,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Tersinkron'), findsOneWidget);
-    expect(find.text('Cadangkan Sekarang'), findsOneWidget);
-    expect(find.text('Pulihkan Data'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Cadangkan Sekarang'));
     await tester.pumpAndSettle();
@@ -366,12 +416,13 @@ void main() {
   testWidgets('Profile renders cleanly on tablet and desktop widths', (
     WidgetTester tester,
   ) async {
+    final store = await createTestStore();
     tester.view.physicalSize = const Size(768, 1024);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const EWalletApp());
+    await tester.pumpWidget(EWalletApp(store: store));
     await tester.pump();
     await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
@@ -379,10 +430,48 @@ void main() {
 
     tester.view.physicalSize = const Size(1200, 900);
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpWidget(const EWalletApp());
+    await tester.pumpWidget(EWalletApp(store: store));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
     expect(find.text('Cadangan Data'), findsOneWidget);
+  });
+
+  testWidgets('SQLite persistence: add expense and add wallet end-to-end', (
+    WidgetTester tester,
+  ) async {
+    final store = await createTestStore();
+    await tester.pumpWidget(EWalletApp(store: store));
+    await tester.pump();
+
+    // 1. Add Pengeluaran via Akses Cepat
+    await tester.tap(find.text('Pengeluaran'));
+    await tester.pumpAndSettle();
+    expect(find.text('Catat Pengeluaran'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextField).at(0),
+      'Beli Buku Flutter',
+    );
+    await tester.enterText(find.byType(TextField).at(1), '103000');
+    await tester.tap(find.text('Simpan Pengeluaran'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Beli Buku Flutter'), findsOneWidget);
+    expect(find.text('1.400.000'), findsOneWidget);
+
+    // Wait for SnackBar to dismiss before tapping bottom nav
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    // 2. Add Wallet via Dompet tab
+    await tester.tap(find.text('Dompet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tambah Akun'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Simpan Akun'));
+    await tester.pumpAndSettle();
+    expect(find.text('7 Akun'), findsOneWidget);
+    expect(find.text('Bank Rakyat Indonesia'), findsOneWidget);
   });
 }

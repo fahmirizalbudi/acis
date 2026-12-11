@@ -4,12 +4,14 @@ import 'package:idn_finlogos/idn_finlogos.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/wallet_dummy_data.dart';
+import '../data/wallet_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/design_system.dart';
 
 class WalletView extends StatefulWidget {
   const WalletView({
     super.key,
+    required this.store,
     required this.screenWidth,
     required this.topInset,
     required this.isDesktop,
@@ -19,6 +21,7 @@ class WalletView extends StatefulWidget {
     required this.onWalletTap,
   });
 
+  final WalletStore store;
   final double screenWidth;
   final double topInset;
   final bool isDesktop;
@@ -37,6 +40,7 @@ class _WalletViewState extends State<WalletView> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = widget.screenWidth;
+    final wallets = widget.store.wallets;
 
     return WalletBackdropPage(
       screenWidth: screenWidth,
@@ -109,7 +113,7 @@ class _WalletViewState extends State<WalletView> {
                                 _isBalanceHidden
                                     ? '•••••••'
                                     : WalletDummyData.formatIdr(
-                                        WalletDummyData.totalCombinedBalance,
+                                        widget.store.totalCombinedBalance,
                                       ),
                                 key: ValueKey<bool>(_isBalanceHidden),
                                 maxLines: 1,
@@ -139,22 +143,34 @@ class _WalletViewState extends State<WalletView> {
             title: 'Akun Terhubung',
             screenWidth: screenWidth,
             trailing: Text(
-              '${WalletDummyData.wallets.length} Akun',
+              '${wallets.length} Akun',
               style: AppTypography.subtitle.copyWith(
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
-          _buildWalletsGrid(screenWidth),
+          if (wallets.isEmpty)
+            EmptyStateCard(
+              icon: HugeIcons.strokeRoundedWallet01,
+              title: 'Belum ada akun dompet',
+              subtitle:
+                  'Tambahkan rekening bank, e-wallet, atau uang tunai pertamamu.',
+              actionLabel: 'Tambah Akun',
+              onActionTap: widget.onLinkAccountTap,
+            )
+          else
+            _buildWalletsGrid(screenWidth, wallets),
         ],
       ),
     );
   }
 
-  Widget _buildWalletsGrid(double screenWidth) {
+  Widget _buildWalletsGrid(
+    double screenWidth,
+    List<ConnectedWalletData> wallets,
+  ) {
     final isTwoColumn = screenWidth >= 640;
     final gap = isTwoColumn ? 14.0 : AppSpacing.md;
-    const wallets = WalletDummyData.wallets;
 
     if (!isTwoColumn) {
       return Column(

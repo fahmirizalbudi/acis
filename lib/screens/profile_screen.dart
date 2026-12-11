@@ -2,13 +2,16 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/wallet_dummy_data.dart';
+import '../data/wallet_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/custom_marks.dart';
 import '../widgets/design_system.dart';
+import '../widgets/wallet_sheets.dart';
 
-class ProfileView extends StatefulWidget {
+class ProfileView extends StatelessWidget {
   const ProfileView({
     super.key,
+    required this.store,
     required this.screenWidth,
     required this.topInset,
     required this.isDesktop,
@@ -16,6 +19,7 @@ class ProfileView extends StatefulWidget {
     required this.onFeedback,
   });
 
+  final WalletStore store;
   final double screenWidth;
   final double topInset;
   final bool isDesktop;
@@ -23,31 +27,12 @@ class ProfileView extends StatefulWidget {
   final ValueChanged<String> onFeedback;
 
   @override
-  State<ProfileView> createState() => _ProfileViewState();
-}
-
-class _ProfileViewState extends State<ProfileView> {
-  String _lastBackupText = 'Terakhir dibackup: Hari ini, 10:30 WIB';
-
-  void _handleBackupNow() {
-    final now = DateTime.now();
-    final hours = now.hour.toString().padLeft(2, '0');
-    final minutes = now.minute.toString().padLeft(2, '0');
-    setState(() {
-      _lastBackupText = 'Terakhir dibackup: Baru saja, $hours:$minutes WIB';
-    });
-    widget.onFeedback('Data berhasil dibackup');
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final screenWidth = widget.screenWidth;
-
     return WalletBackdropPage(
       screenWidth: screenWidth,
-      topInset: widget.topInset,
-      isDesktop: widget.isDesktop,
-      bottomPadding: widget.bottomPadding,
+      topInset: topInset,
+      isDesktop: isDesktop,
+      bottomPadding: bottomPadding,
       header: Align(
         alignment: Alignment.centerLeft,
         child: Text('Profil', style: AppTypography.pageTitle(screenWidth)),
@@ -56,8 +41,13 @@ class _ProfileViewState extends State<ProfileView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _ProfileHeaderCard(
+            store: store,
             screenWidth: screenWidth,
-            onEditTap: () => widget.onFeedback('Mode edit profil aktif'),
+            onEditTap: () => showEditProfileSheet(
+              context: context,
+              store: store,
+              onSuccess: onFeedback,
+            ),
           ),
           const SizedBox(height: AppSpacing.xxl),
           SectionHeader(
@@ -67,8 +57,10 @@ class _ProfileViewState extends State<ProfileView> {
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(8),
               child: InkWell(
-                onTap: () => widget.onFeedback(
-                  'Membuka form tambah kategori',
+                onTap: () => showAddCategorySheet(
+                  context: context,
+                  store: store,
+                  onSuccess: onFeedback,
                 ),
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
@@ -97,25 +89,45 @@ class _ProfileViewState extends State<ProfileView> {
               ),
             ),
           ),
-          _buildCategoryGrid(screenWidth),
+          if (store.categories.isEmpty)
+            EmptyStateCard(
+              icon: HugeIcons.strokeRoundedDashboardSquare01,
+              title: 'Belum ada kategori',
+              subtitle:
+                  'Tambahkan kategori untuk mengelompokkan pemasukan dan pengeluaranmu.',
+              actionLabel: 'Tambah Kategori',
+              onActionTap: () => showAddCategorySheet(
+                context: context,
+                store: store,
+                onSuccess: onFeedback,
+              ),
+            )
+          else
+            _buildCategoryGrid(screenWidth, store.categories),
           const SizedBox(height: AppSpacing.xxl),
           SectionHeader(title: 'Cadangan Data', screenWidth: screenWidth),
           _BackupCard(
-            lastBackupText: _lastBackupText,
-            onBackupNowTap: _handleBackupNow,
-            onRestoreTap: () => widget.onFeedback(
-              'Memeriksa file cadangan terbaru...',
-            ),
+            lastBackupText: store.lastBackupText,
+            onBackupNowTap: () async {
+              await store.recordBackup();
+              onFeedback('Data berhasil dibackup ke SQLite lokal');
+            },
+            onRestoreTap: () async {
+              await store.restoreDefaultData();
+              onFeedback('Data berhasil dipulihkan');
+            },
           ),
         ],
       ),
     );
   }
 
-  Widget _buildCategoryGrid(double screenWidth) {
+  Widget _buildCategoryGrid(
+    double screenWidth,
+    List<CategoryData> categories,
+  ) {
     final columns = screenWidth >= 640 ? 3 : 2;
     final gap = screenWidth >= 640 ? 14.0 : AppSpacing.md;
-    const categories = WalletDummyData.categories;
 
     final rows = <Widget>[];
     for (var i = 0; i < categories.length; i += columns) {
@@ -129,7 +141,7 @@ class _ProfileViewState extends State<ProfileView> {
             Expanded(
               child: _CategoryTile(
                 item: item,
-                onTap: () => widget.onFeedback('Kategori: ${item.name}'),
+                onTap: () => onFeedback('Kategori: ${item.name} (${item.type})'),
               ),
             ),
           );
@@ -146,16 +158,18 @@ class _ProfileViewState extends State<ProfileView> {
 
 class _ProfileHeaderCard extends StatelessWidget {
   const _ProfileHeaderCard({
+    required this.store,
     required this.screenWidth,
     required this.onEditTap,
   });
 
+  final WalletStore store;
   final double screenWidth;
   final VoidCallback onEditTap;
 
   @override
   Widget build(BuildContext context) {
-    const user = WalletDummyData.userProfile;
+    final user = store.userProfile;
 
     return HeroCardContainer(
       screenWidth: screenWidth,
@@ -264,7 +278,7 @@ class _ProfileHeaderCard extends StatelessWidget {
                   iconBg: AppColors.accentOliveTint,
                   iconColor: AppColors.accentOlive,
                   label: 'Akun Terhubung',
-                  value: '${WalletDummyData.wallets.length} Akun',
+                  value: '${store.wallets.length} Akun',
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -274,7 +288,7 @@ class _ProfileHeaderCard extends StatelessWidget {
                   iconBg: AppColors.incomeBg,
                   iconColor: AppColors.accentDarkGreen,
                   label: 'Total Transaksi',
-                  value: '${WalletDummyData.transactions.length} Transaksi',
+                  value: '${store.transactions.length} Transaksi',
                 ),
               ),
             ],
@@ -452,7 +466,9 @@ class _BackupCard extends StatelessWidget {
                         height: AppSizes.listAvatar,
                         decoration: BoxDecoration(
                           color: AppColors.accentOliveTint,
-                          borderRadius: BorderRadius.circular(AppRadii.iconBadge),
+                          borderRadius: BorderRadius.circular(
+                            AppRadii.iconBadge,
+                          ),
                         ),
                         alignment: Alignment.center,
                         child: const HugeIcon(

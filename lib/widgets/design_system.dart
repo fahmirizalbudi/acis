@@ -345,17 +345,18 @@ class TransactionListTile extends StatelessWidget {
   const TransactionListTile({
     super.key,
     required this.item,
+    required this.category,
     required this.isCard,
     required this.onTap,
   });
 
   final WalletTransactionData item;
+  final CategoryData category;
   final bool isCard;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final category = WalletDummyData.categoryById(item.categoryId);
 
     return Material(
       color: isCard ? AppColors.surfaceWhite : Colors.transparent,
@@ -441,6 +442,76 @@ class TransactionListTile extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class EmptyStateCard extends StatelessWidget {
+  const EmptyStateCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.actionLabel,
+    this.onActionTap,
+  });
+
+  final List<List<dynamic>> icon;
+  final String title;
+  final String subtitle;
+  final String? actionLabel;
+  final VoidCallback? onActionTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xl,
+        vertical: AppSpacing.xxl,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppRadii.cardItem),
+        border: AppBorders.subtle,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: const BoxDecoration(
+              color: AppColors.accentOliveTint,
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: HugeIcon(
+              icon: icon,
+              size: 22,
+              color: AppColors.accentOlive,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: AppTypography.itemTitle,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: AppTypography.subtitle,
+          ),
+          if (actionLabel != null && onActionTap != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            PrimaryPillButton(
+              label: actionLabel!,
+              onTap: onActionTap!,
+            ),
+          ],
+        ],
       ),
     );
   }
