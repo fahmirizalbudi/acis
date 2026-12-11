@@ -73,7 +73,7 @@ class ConnectedWalletData {
     required this.accountMasked,
     required this.balanceValue,
     required this.type,
-    required this.logoSlug,
+    this.logoSlug,
   });
 
   final String id;
@@ -81,7 +81,7 @@ class ConnectedWalletData {
   final String accountMasked;
   final int balanceValue;
   final String type;
-  final String logoSlug;
+  final String? logoSlug;
 
   String get formattedBalance => WalletDummyData.formatIdr(balanceValue);
 }
@@ -99,7 +99,7 @@ class WalletDummyData {
 
   static const int availableMainBalance = 1503000;
   static const int monthlySpending = 4000000;
-  static const int totalSaved = 2000000;
+  static const int monthlyIncome = 8500000;
 
   static const Map<int, String> monthNames = {
     1: 'Januari',
@@ -285,6 +285,54 @@ class WalletDummyData {
     ),
     WalletTransactionData(
       id: 'tx-10',
+      title: 'Gaji Bulan Juni',
+      categoryId: 'gaji',
+      dateGroup: '25 Jun 2025',
+      timeLabel: '09:00 WIB',
+      amountValue: 6000000,
+      isIncome: true,
+      status: 'Masuk',
+      month: 6,
+      year: 2025,
+    ),
+    WalletTransactionData(
+      id: 'tx-11',
+      title: 'Belanja Bulanan',
+      categoryId: 'belanja',
+      dateGroup: '18 Jun 2025',
+      timeLabel: '16:40 WIB',
+      amountValue: 1850000,
+      isIncome: false,
+      status: 'Keluar',
+      month: 6,
+      year: 2025,
+    ),
+    WalletTransactionData(
+      id: 'tx-12',
+      title: 'Gaji Bulan Mei',
+      categoryId: 'gaji',
+      dateGroup: '25 Mei 2025',
+      timeLabel: '09:00 WIB',
+      amountValue: 5800000,
+      isIncome: true,
+      status: 'Masuk',
+      month: 5,
+      year: 2025,
+    ),
+    WalletTransactionData(
+      id: 'tx-13',
+      title: 'Service Kendaraan',
+      categoryId: 'transportasi',
+      dateGroup: '12 Mei 2025',
+      timeLabel: '11:20 WIB',
+      amountValue: 1200000,
+      isIncome: false,
+      status: 'Keluar',
+      month: 5,
+      year: 2025,
+    ),
+    WalletTransactionData(
+      id: 'tx-14',
       title: 'Bonus Akhir Tahun',
       categoryId: 'gaji',
       dateGroup: '28 Des 2024',
@@ -304,7 +352,6 @@ class WalletDummyData {
       accountMasked: 'Kas Tunai – Dompet Fisik',
       balanceValue: availableMainBalance,
       type: 'Tunai',
-      logoSlug: 'qris',
     ),
     ConnectedWalletData(
       id: 'w-seabank',

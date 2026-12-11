@@ -5,6 +5,7 @@ import '../data/wallet_dummy_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/balance_card.dart';
 import '../widgets/custom_marks.dart';
+import '../widgets/design_system.dart';
 import '../widgets/quick_access_section.dart';
 import '../widgets/recent_transactions_section.dart';
 import '../widgets/wallet_bottom_nav.dart';
@@ -20,8 +21,25 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+  final PageController _pageController = PageController();
   bool _isBalanceHidden = false;
   int _selectedNavIndex = 0;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _navigateToTab(int index) {
+    if (_selectedNavIndex == index) return;
+    setState(() => _selectedNavIndex = index);
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   void _showActionFeedback(String message) {
     ScaffoldMessenger.of(context)
@@ -44,69 +62,88 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final bottomInset = mediaQuery.padding.bottom;
     final isDesktop = screenWidth >= 960;
 
+    final pageBottomPad = isDesktop
+        ? 110.0
+        : (AppSizes.bottomNavHeight + bottomInset + 28);
+
     return Scaffold(
       backgroundColor: isDesktop ? AppColors.bgOuter : AppColors.bgApp,
       body: Stack(
         children: [
           Positioned.fill(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.only(
-                top: isDesktop ? 24 : 0,
-                bottom: isDesktop ? 110 : (74 + bottomInset + 28),
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1040),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppSizes.maxShellWidth,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.only(top: isDesktop ? AppSpacing.xxl : 0),
                   child: Container(
                     decoration: isDesktop
                         ? BoxDecoration(
                             color: AppColors.bgApp,
-                            borderRadius: BorderRadius.circular(28),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x0F141715),
-                                blurRadius: 48,
-                                offset: Offset(0, 16),
-                              ),
-                            ],
+                            borderRadius:
+                                BorderRadius.circular(AppRadii.desktopShell),
+                            boxShadow: AppShadows.desktopShell,
                           )
                         : const BoxDecoration(color: AppColors.bgApp),
                     clipBehavior: isDesktop ? Clip.antiAlias : Clip.none,
-                    child: switch (_selectedNavIndex) {
-                      1 => TransactionHistoryView(
-                          screenWidth: screenWidth,
-                          topInset: isDesktop ? 0 : topInset,
-                          isDesktop: isDesktop,
-                          onDownloadTap: () =>
-                              _showActionFeedback('Mengunduh mutasi transaksi'),
-                          onTransactionTap: (tx) => _showActionFeedback(
-                            '${tx.title}: ${tx.formattedAmount} (${tx.status})',
+                    child: PageView(
+                      controller: _pageController,
+                      onPageChanged: (index) {
+                        if (_selectedNavIndex != index) {
+                          setState(() => _selectedNavIndex = index);
+                        }
+                      },
+                      children: [
+                        _KeepAlivePage(
+                          child: _buildHomeContent(
+                            screenWidth: screenWidth,
+                            topInset: isDesktop ? 0 : topInset,
+                            isDesktop: isDesktop,
+                            bottomPadding: pageBottomPad,
                           ),
                         ),
-                      2 => WalletView(
-                          screenWidth: screenWidth,
-                          topInset: isDesktop ? 0 : topInset,
-                          isDesktop: isDesktop,
-                          onSettingsTap: () =>
-                              _showActionFeedback('Pengaturan Dompet'),
-                          onLinkAccountTap: () =>
-                              _showActionFeedback('Tambah akun baru'),
-                          onWalletTap: (wallet) => _showActionFeedback(
-                            '${wallet.name}: Rp ${wallet.formattedBalance}',
+                        _KeepAlivePage(
+                          child: TransactionHistoryView(
+                            screenWidth: screenWidth,
+                            topInset: isDesktop ? 0 : topInset,
+                            isDesktop: isDesktop,
+                            bottomPadding: pageBottomPad,
+                            onDownloadTap: () => _showActionFeedback(
+                              'Mengunduh mutasi transaksi',
+                            ),
+                            onTransactionTap: (tx) => _showActionFeedback(
+                              '${tx.title}: ${tx.formattedAmount} (${tx.status})',
+                            ),
                           ),
                         ),
-                      3 => ProfileView(
-                          screenWidth: screenWidth,
-                          topInset: isDesktop ? 0 : topInset,
-                          isDesktop: isDesktop,
-                          onFeedback: _showActionFeedback,
+                        _KeepAlivePage(
+                          child: WalletView(
+                            screenWidth: screenWidth,
+                            topInset: isDesktop ? 0 : topInset,
+                            isDesktop: isDesktop,
+                            bottomPadding: pageBottomPad,
+                            onSettingsTap: () =>
+                                _showActionFeedback('Pengaturan Dompet'),
+                            onLinkAccountTap: () =>
+                                _showActionFeedback('Tambah akun baru'),
+                            onWalletTap: (wallet) => _showActionFeedback(
+                              '${wallet.name}: Rp ${wallet.formattedBalance}',
+                            ),
+                          ),
                         ),
-                      _ => _buildAppContent(
-                          screenWidth: screenWidth,
-                          topInset: isDesktop ? 0 : topInset,
-                          isDesktop: isDesktop,
+                        _KeepAlivePage(
+                          child: ProfileView(
+                            screenWidth: screenWidth,
+                            topInset: isDesktop ? 0 : topInset,
+                            isDesktop: isDesktop,
+                            bottomPadding: pageBottomPad,
+                            onFeedback: _showActionFeedback,
+                          ),
                         ),
-                    },
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -118,9 +155,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             bottom: 0,
             child: WalletBottomNav(
               selectedIndex: _selectedNavIndex,
-              onItemSelected: (index) {
-                setState(() => _selectedNavIndex = index);
-              },
+              onItemSelected: _navigateToTab,
               onScanTap: () => _showActionFeedback('Scan QR dibuka'),
             ),
           ),
@@ -129,85 +164,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildAppContent({
+  Widget _buildHomeContent({
     required double screenWidth,
     required double topInset,
     required bool isDesktop,
+    required double bottomPadding,
   }) {
-    final horizontalPad = (screenWidth * 0.04).clamp(16.0, 32.0);
-    final headerTopPad = topInset + (screenWidth * 0.04).clamp(18.0, 28.0);
-    final overlapAmount = (screenWidth * 0.15).clamp(108.0, 124.0);
-    final backdropBottomExtra = (screenWidth * 0.03).clamp(16.0, 24.0);
-    final sectionGap = (screenWidth * 0.04).clamp(20.0, 28.0);
-    final cardPadding = (screenWidth * 0.04).clamp(16.0, 24.0);
     final isTablet = screenWidth >= 640 && screenWidth < 960;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.fromLTRB(
-                horizontalPad,
-                headerTopPad,
-                horizontalPad,
-                overlapAmount + backdropBottomExtra,
-              ),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [AppColors.bgHeaderTop, AppColors.bgHeaderBottom],
-                ),
-                borderRadius: isDesktop
-                    ? const BorderRadius.vertical(top: Radius.circular(28))
-                    : null,
-              ),
-              child: _HeaderBar(
-                screenWidth: screenWidth,
-                onNotificationTap: () =>
-                    _showActionFeedback('Tidak ada notifikasi baru'),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                horizontalPad,
-                headerTopPad + 48 + backdropBottomExtra,
-                horizontalPad,
-                0,
-              ),
-              child: _buildMainGrid(
-                screenWidth: screenWidth,
-                cardPadding: cardPadding,
-                sectionGap: sectionGap,
-                isTablet: isTablet,
-                isDesktop: isDesktop,
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: isDesktop ? 36 : 16),
-      ],
-    );
-  }
-
-  Widget _buildMainGrid({
-    required double screenWidth,
-    required double cardPadding,
-    required double sectionGap,
-    required bool isTablet,
-    required bool isDesktop,
-  }) {
     final balanceCard = BalanceCard(
       isBalanceHidden: _isBalanceHidden,
       onToggleVisibility: () {
         setState(() => _isBalanceHidden = !_isBalanceHidden);
       },
       onTopUpTap: () => _showActionFeedback('Isi saldo'),
-      cardPadding: cardPadding,
       screenWidth: screenWidth,
     );
 
@@ -218,63 +188,96 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     final recentTx = RecentTransactionsSection(
       screenWidth: screenWidth,
-      onSeeAllTap: () => setState(() => _selectedNavIndex = 1),
+      onSeeAllTap: () => _navigateToTab(1),
       onTransactionTap: (tx) => _showActionFeedback(
         '${tx.title}: ${tx.formattedAmount} (${tx.status})',
       ),
     );
 
+    final Widget bodyContent;
     if (isDesktop) {
-      return Column(
+      bodyContent = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(flex: 115, child: balanceCard),
-              const SizedBox(width: 24),
+              const SizedBox(width: AppSpacing.xxl),
               Expanded(flex: 85, child: quickAccess),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xxl),
           recentTx,
         ],
       );
-    }
-
-    if (isTablet) {
-      return Column(
+    } else if (isTablet) {
+      bodyContent = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           balanceCard,
-          SizedBox(height: sectionGap),
+          const SizedBox(height: AppSpacing.xxl),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: quickAccess),
-              SizedBox(width: sectionGap),
+              const SizedBox(width: AppSpacing.xxl),
               Expanded(child: recentTx),
             ],
           ),
         ],
       );
+    } else {
+      bodyContent = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          balanceCard,
+          const SizedBox(height: AppSpacing.xxl),
+          quickAccess,
+          const SizedBox(height: AppSpacing.xxl),
+          recentTx,
+        ],
+      );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        balanceCard,
-        SizedBox(height: sectionGap),
-        quickAccess,
-        SizedBox(height: sectionGap),
-        recentTx,
-      ],
+    return WalletBackdropPage(
+      screenWidth: screenWidth,
+      topInset: topInset,
+      isDesktop: isDesktop,
+      bottomPadding: bottomPadding,
+      header: _HomeHeaderBar(
+        screenWidth: screenWidth,
+        onNotificationTap: () =>
+            _showActionFeedback('Tidak ada notifikasi baru'),
+      ),
+      body: bodyContent,
     );
   }
 }
 
-class _HeaderBar extends StatelessWidget {
-  const _HeaderBar({
+class _KeepAlivePage extends StatefulWidget {
+  const _KeepAlivePage({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAlivePage> createState() => _KeepAlivePageState();
+}
+
+class _KeepAlivePageState extends State<_KeepAlivePage>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return RepaintBoundary(child: widget.child);
+  }
+}
+
+class _HomeHeaderBar extends StatelessWidget {
+  const _HomeHeaderBar({
     required this.screenWidth,
     required this.onNotificationTap,
   });
@@ -284,8 +287,6 @@ class _HeaderBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final welcomeSize = (screenWidth * 0.03).clamp(12.0, 13.0);
-    final nameSize = (screenWidth * 0.042).clamp(16.0, 19.0);
     const user = WalletDummyData.userProfile;
 
     return Row(
@@ -297,32 +298,25 @@ class _HeaderBar extends StatelessWidget {
               NetworkOrInitialsAvatar(
                 imageUrl: user.avatarUrl,
                 initials: user.initials,
-                size: 46,
+                size: AppSizes.headerBarHeight,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
+                    const Text(
                       'Selamat Datang',
-                      style: TextStyle(
-                        fontSize: welcomeSize,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textSecondary,
-                      ),
+                      style: AppTypography.subtitle,
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${user.name} 👋',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: nameSize,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                        letterSpacing: -0.01 * nameSize,
+                      style: AppTypography.pageTitle(screenWidth).copyWith(
+                        fontSize: screenWidth >= 640 ? 19 : 17,
                       ),
                     ),
                   ],
@@ -331,63 +325,12 @@ class _HeaderBar extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: 12),
-        Semantics(
-          button: true,
-          label: 'Notifikasi',
-          child: Material(
-            color: AppColors.surfaceWhite,
-            shape: CircleBorder(
-              side: BorderSide(
-                color: AppColors.textPrimary.withValues(alpha: 0.04),
-                width: 1,
-              ),
-            ),
-            child: InkWell(
-              onTap: onNotificationTap,
-              customBorder: const CircleBorder(),
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Color(0x08000000),
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    const HugeIcon(
-                      icon: HugeIcons.strokeRoundedNotification02,
-                      size: 21,
-                      color: AppColors.textPrimary,
-                    ),
-                    Positioned(
-                      top: 10,
-                      right: 11,
-                      child: Container(
-                        width: 8.5,
-                        height: 8.5,
-                        decoration: BoxDecoration(
-                          color: AppColors.notifDotRed,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.surfaceWhite,
-                            width: 1.5,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        const SizedBox(width: AppSpacing.md),
+        HeaderCircleButton(
+          semanticLabel: 'Notifikasi',
+          icon: HugeIcons.strokeRoundedNotification02,
+          showBadgeDot: true,
+          onTap: onNotificationTap,
         ),
       ],
     );

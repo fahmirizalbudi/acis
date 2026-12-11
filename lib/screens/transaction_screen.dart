@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/wallet_dummy_data.dart';
 import '../theme/app_theme.dart';
+import '../widgets/design_system.dart';
 
 enum TxFilterType { all, income, expense }
 
@@ -22,6 +23,7 @@ class TransactionHistoryView extends StatefulWidget {
     required this.screenWidth,
     required this.topInset,
     required this.isDesktop,
+    required this.bottomPadding,
     required this.onDownloadTap,
     required this.onTransactionTap,
   });
@@ -29,6 +31,7 @@ class TransactionHistoryView extends StatefulWidget {
   final double screenWidth;
   final double topInset;
   final bool isDesktop;
+  final double bottomPadding;
   final VoidCallback onDownloadTap;
   final ValueChanged<WalletTransactionData> onTransactionTap;
 
@@ -62,22 +65,14 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
     super.dispose();
   }
 
-  List<WalletTransactionData> _periodTransactions() {
-    return WalletDummyData.transactions.where((tx) {
-      final matchesMonth =
-          _selectedMonth == null || tx.month == _selectedMonth;
-      final matchesYear = _selectedYear == null || tx.year == _selectedYear;
-      return matchesMonth && matchesYear;
-    }).toList();
-  }
-
-  List<TxHistoryGroup> _filteredGroups(
-    List<WalletTransactionData> periodTransactions,
-  ) {
+  List<TxHistoryGroup> _filteredGroups() {
     final query = _searchQuery.trim().toLowerCase();
     final groupedMap = <String, List<WalletTransactionData>>{};
 
-    for (final tx in periodTransactions) {
+    for (final tx in WalletDummyData.transactions) {
+      final matchesMonth =
+          _selectedMonth == null || tx.month == _selectedMonth;
+      final matchesYear = _selectedYear == null || tx.year == _selectedYear;
       final matchesType = switch (_activeFilter) {
         TxFilterType.all => true,
         TxFilterType.income => tx.isIncome,
@@ -88,7 +83,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
           tx.title.toLowerCase().contains(query) ||
           category.name.toLowerCase().contains(query);
 
-      if (matchesType && matchesQuery) {
+      if (matchesMonth && matchesYear && matchesType && matchesQuery) {
         groupedMap.putIfAbsent(tx.dateGroup, () => []).add(tx);
       }
     }
@@ -98,178 +93,252 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
         .toList();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final screenWidth = widget.screenWidth;
-    final horizontalPad = (screenWidth * 0.04).clamp(16.0, 32.0);
-    final headerTopPad =
-        widget.topInset + (screenWidth * 0.04).clamp(20.0, 28.0);
-    final overlapAmount = (screenWidth * 0.13).clamp(96.0, 112.0);
-    final backdropBottomExtra = (screenWidth * 0.03).clamp(16.0, 24.0);
-    final sectionGap = (screenWidth * 0.035).clamp(18.0, 24.0);
-    final titleSize = (screenWidth * 0.045).clamp(18.0, 22.0);
-
-    final periodTx = _periodTransactions();
-    final totalIncome = periodTx
-        .where((t) => t.isIncome)
-        .fold(0, (sum, t) => sum + t.amountValue);
-    final totalSpending = periodTx
-        .where((t) => !t.isIncome)
-        .fold(0, (sum, t) => sum + t.amountValue);
-    final filteredGroups = _filteredGroups(periodTx);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.fromLTRB(
-                horizontalPad,
-                headerTopPad,
-                horizontalPad,
-                overlapAmount + backdropBottomExtra,
-              ),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [AppColors.bgHeaderTop, AppColors.bgHeaderBottom],
-                ),
-                borderRadius: widget.isDesktop
-                    ? const BorderRadius.vertical(top: Radius.circular(28))
-                    : null,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Riwayat Transaksi',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: titleSize,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                        letterSpacing: -0.01 * titleSize,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Semantics(
-                    button: true,
-                    label: 'Unduh Mutasi',
-                    child: Material(
-                      color: AppColors.surfaceWhite,
-                      shape: CircleBorder(
-                        side: BorderSide(
-                          color: AppColors.textPrimary.withValues(alpha: 0.04),
-                          width: 1,
-                        ),
-                      ),
-                      child: InkWell(
-                        onTap: widget.onDownloadTap,
-                        customBorder: const CircleBorder(),
-                        child: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Color(0x08000000),
-                                blurRadius: 8,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          alignment: Alignment.center,
-                          child: const HugeIcon(
-                            icon: HugeIcons.strokeRoundedDownload01,
-                            size: 20,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                horizontalPad,
-                headerTopPad + 44 + backdropBottomExtra,
-                horizontalPad,
-                0,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _SummaryCard(
-                    screenWidth: screenWidth,
-                    totalIncome: totalIncome,
-                    totalSpending: totalSpending,
-                  ),
-                  SizedBox(height: sectionGap),
-                  _buildControls(screenWidth),
-                  SizedBox(height: sectionGap),
-                  if (filteredGroups.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(
-                        vertical: 36,
-                        horizontal: 16,
-                      ),
-                      child: Text(
-                        'Tidak ada transaksi yang sesuai filter.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    )
-                  else
-                    for (var i = 0; i < filteredGroups.length; i++) ...[
-                      if (i > 0) SizedBox(height: sectionGap),
-                      _TransactionGroupSection(
-                        group: filteredGroups[i],
-                        screenWidth: screenWidth,
-                        onTransactionTap: widget.onTransactionTap,
-                      ),
-                    ],
-                ],
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: widget.isDesktop ? 36 : 16),
-      ],
-    );
-  }
-
-  Widget _buildControls(double screenWidth) {
+  void _openPeriodFilterSheet() {
     final availableYears = WalletDummyData.transactions
         .map((t) => t.year)
         .toSet()
         .toList()
       ..sort((a, b) => b.compareTo(a));
 
+    int? tempMonth = _selectedMonth;
+    int? tempYear = _selectedYear;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surfaceWhite,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadii.cardHero),
+        ),
+      ),
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            final bottomInset = MediaQuery.paddingOf(context).bottom;
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.md,
+                AppSpacing.xl,
+                AppSpacing.xl + bottomInset,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.borderInput,
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Filter Periode',
+                        style: AppTypography.sectionTitle(widget.screenWidth),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          setSheetState(() {
+                            tempMonth = null;
+                            tempYear = null;
+                          });
+                        },
+                        child: Text(
+                          'Reset',
+                          style: AppTypography.buttonLabel.copyWith(
+                            color: AppColors.accentDarkGreen,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  const Text('Bulan', style: AppTypography.itemTitle),
+                  const SizedBox(height: AppSpacing.sm),
+                  _SheetDropdownField<int>(
+                    value: tempMonth ?? 0,
+                    items: [
+                      const DropdownMenuItem<int>(
+                        value: 0,
+                        child: Text('Semua Bulan'),
+                      ),
+                      for (final entry in WalletDummyData.monthNames.entries)
+                        DropdownMenuItem<int>(
+                          value: entry.key,
+                          child: Text(entry.value),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      setSheetState(
+                        () => tempMonth = (value == null || value == 0)
+                            ? null
+                            : value,
+                      );
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  const Text('Tahun', style: AppTypography.itemTitle),
+                  const SizedBox(height: AppSpacing.sm),
+                  _SheetDropdownField<int>(
+                    value: tempYear ?? 0,
+                    items: [
+                      const DropdownMenuItem<int>(
+                        value: 0,
+                        child: Text('Semua Tahun'),
+                      ),
+                      for (final year in availableYears)
+                        DropdownMenuItem<int>(
+                          value: year,
+                          child: Text(year.toString()),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      setSheetState(
+                        () => tempYear = (value == null || value == 0)
+                            ? null
+                            : value,
+                      );
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.xxl),
+                  PrimaryPillButton(
+                    label: 'Terapkan Filter',
+                    onTap: () {
+                      setState(() {
+                        _selectedMonth = tempMonth;
+                        _selectedYear = tempYear;
+                      });
+                      Navigator.of(sheetContext).pop();
+                    },
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = widget.screenWidth;
+    final filteredGroups = _filteredGroups();
+    final hasPeriodFilter = _selectedMonth != null || _selectedYear != null;
+
+    return WalletBackdropPage(
+      screenWidth: screenWidth,
+      topInset: widget.topInset,
+      isDesktop: widget.isDesktop,
+      bottomPadding: widget.bottomPadding,
+      header: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              'Riwayat Transaksi',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.pageTitle(screenWidth),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              HeaderCircleButton(
+                semanticLabel: 'Filter Bulan dan Tahun',
+                icon: HugeIcons.strokeRoundedCalendar03,
+                showBadgeDot: hasPeriodFilter,
+                onTap: _openPeriodFilterSheet,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              HeaderCircleButton(
+                semanticLabel: 'Unduh Mutasi',
+                icon: HugeIcons.strokeRoundedDownload01,
+                onTap: widget.onDownloadTap,
+              ),
+            ],
+          ),
+        ],
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _MonthlyAnalyticsCard(
+            screenWidth: screenWidth,
+            selectedYear: _selectedYear ?? 2025,
+            selectedMonth: _selectedMonth,
+            onMonthTap: (month) {
+              setState(() {
+                _selectedMonth = _selectedMonth == month ? null : month;
+              });
+            },
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          _buildControls(),
+          const SizedBox(height: AppSpacing.xxl),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            switchInCurve: Curves.easeOut,
+            switchOutCurve: Curves.easeIn,
+            child: filteredGroups.isEmpty
+                ? const Padding(
+                    key: ValueKey<String>('empty-tx'),
+                    padding: EdgeInsets.symmetric(
+                      vertical: 36,
+                      horizontal: AppSpacing.lg,
+                    ),
+                    child: Text(
+                      'Tidak ada transaksi yang sesuai filter.',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.subtitle,
+                    ),
+                  )
+                : Column(
+                    key: ValueKey<String>(
+                      '${_activeFilter.name}-$_selectedMonth-$_selectedYear-${filteredGroups.length}',
+                    ),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < filteredGroups.length; i++) ...[
+                        if (i > 0) const SizedBox(height: AppSpacing.xxl),
+                        _TransactionGroupSection(
+                          group: filteredGroups[i],
+                          screenWidth: screenWidth,
+                          onTransactionTap: widget.onTransactionTap,
+                        ),
+                      ],
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildControls() {
     final searchField = Container(
       constraints: widget.isDesktop
           ? const BoxConstraints(maxWidth: 340, minHeight: 46)
           : const BoxConstraints(minHeight: 46),
       decoration: BoxDecoration(
         color:
-            _isSearchFocused ? AppColors.surfaceWhite : AppColors.quickBoxBg,
-        borderRadius: BorderRadius.circular(999),
+            _isSearchFocused ? AppColors.surfaceWhite : AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppRadii.pill),
         border: Border.all(
           color: _isSearchFocused
               ? AppColors.accentOlive
-              : const Color(0xFFEAEDEB),
+              : AppColors.borderInput,
           width: 1,
         ),
       ),
@@ -288,7 +357,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
             color: AppColors.textMuted,
           ),
           prefixIcon: Padding(
-            padding: EdgeInsets.only(left: 14, right: 8),
+            padding: EdgeInsets.only(left: 14, right: AppSpacing.sm),
             child: HugeIcon(
               icon: HugeIcons.strokeRoundedSearch01,
               size: 19,
@@ -297,7 +366,10 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
           ),
           prefixIconConstraints: BoxConstraints(minWidth: 42, minHeight: 46),
           border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
         ),
       ),
     );
@@ -311,13 +383,13 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
             isActive: _activeFilter == TxFilterType.all,
             onTap: () => setState(() => _activeFilter = TxFilterType.all),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           _FilterPill(
             label: 'Pemasukan',
             isActive: _activeFilter == TxFilterType.income,
             onTap: () => setState(() => _activeFilter = TxFilterType.income),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           _FilterPill(
             label: 'Pengeluaran',
             isActive: _activeFilter == TxFilterType.expense,
@@ -327,76 +399,18 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
       ),
     );
 
-    final periodFilters = Row(
-      children: [
-        Expanded(
-          child: _PeriodDropdownPill<int>(
-            label: _selectedMonth == null
-                ? 'Semua Bulan'
-                : WalletDummyData.monthNames[_selectedMonth]!,
-            isActive: _selectedMonth != null,
-            items: [
-              const PopupMenuItem<int>(
-                value: 0,
-                child: Text('Semua Bulan'),
-              ),
-              for (final entry in WalletDummyData.monthNames.entries)
-                PopupMenuItem<int>(
-                  value: entry.key,
-                  child: Text(entry.value),
-                ),
-            ],
-            onSelected: (value) =>
-                setState(() => _selectedMonth = value == 0 ? null : value),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _PeriodDropdownPill<int>(
-            label: _selectedYear == null
-                ? 'Semua Tahun'
-                : _selectedYear.toString(),
-            isActive: _selectedYear != null,
-            items: [
-              const PopupMenuItem<int>(
-                value: 0,
-                child: Text('Semua Tahun'),
-              ),
-              for (final year in availableYears)
-                PopupMenuItem<int>(
-                  value: year,
-                  child: Text(year.toString()),
-                ),
-            ],
-            onSelected: (value) =>
-                setState(() => _selectedYear = value == 0 ? null : value),
-          ),
-        ),
-      ],
-    );
-
     if (widget.isDesktop) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: searchField,
-                ),
-              ),
-              const SizedBox(width: 16),
-              filterPills,
-            ],
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: searchField,
+            ),
           ),
-          const SizedBox(height: 12),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 340),
-            child: periodFilters,
-          ),
+          const SizedBox(width: AppSpacing.lg),
+          filterPills,
         ],
       );
     }
@@ -405,131 +419,164 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         searchField,
-        const SizedBox(height: 12),
-        periodFilters,
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         filterPills,
       ],
     );
   }
 }
 
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
+class _MonthlyAnalyticsCard extends StatelessWidget {
+  const _MonthlyAnalyticsCard({
     required this.screenWidth,
-    required this.totalIncome,
-    required this.totalSpending,
+    required this.selectedYear,
+    required this.selectedMonth,
+    required this.onMonthTap,
   });
 
   final double screenWidth;
-  final int totalIncome;
-  final int totalSpending;
+  final int selectedYear;
+  final int? selectedMonth;
+  final ValueChanged<int> onMonthTap;
+
+  static const Map<int, String> _shortMonthNames = {
+    1: 'Jan',
+    2: 'Feb',
+    3: 'Mar',
+    4: 'Apr',
+    5: 'Mei',
+    6: 'Jun',
+    7: 'Jul',
+    8: 'Agu',
+    9: 'Sep',
+    10: 'Okt',
+    11: 'Nov',
+    12: 'Des',
+  };
 
   @override
   Widget build(BuildContext context) {
-    final padding = (screenWidth * 0.04).clamp(16.0, 22.0);
-    final valueSize = (screenWidth * 0.036).clamp(13.5, 15.5);
+    final months = selectedYear == 2024
+        ? const [7, 8, 9, 10, 11, 12]
+        : const [3, 4, 5, 6, 7, 8];
 
-    return Container(
-      padding: EdgeInsets.all(padding),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceWhite,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.borderCard, width: 1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0F141715),
-            blurRadius: 30,
-            offset: Offset(0, 10),
-          ),
-        ],
-      ),
+    final incomeByMonth = <int, int>{};
+    final expenseByMonth = <int, int>{};
+    var maxValue = 1;
+
+    for (final m in months) {
+      var inc = 0;
+      var exp = 0;
+      for (final tx in WalletDummyData.transactions) {
+        if (tx.year == selectedYear && tx.month == m) {
+          if (tx.isIncome) {
+            inc += tx.amountValue;
+          } else {
+            exp += tx.amountValue;
+          }
+        }
+      }
+      incomeByMonth[m] = inc;
+      expenseByMonth[m] = exp;
+      if (inc > maxValue) maxValue = inc;
+      if (exp > maxValue) maxValue = exp;
+    }
+
+    final activeMonth = selectedMonth != null && months.contains(selectedMonth)
+        ? selectedMonth!
+        : months.last;
+    final activeIncome = incomeByMonth[activeMonth] ?? 0;
+    final activeExpense = expenseByMonth[activeMonth] ?? 0;
+    final activeMonthName = WalletDummyData.monthNames[activeMonth] ?? '';
+
+    return HeroCardContainer(
+      screenWidth: screenWidth,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _SummaryBox(
-            icon: HugeIcons.strokeRoundedArrowDownLeft01,
-            iconBg: const Color(0xFFEDF7F1),
-            iconColor: AppColors.accentDarkGreen,
-            label: 'Total Pemasukan',
-            value: '+Rp ${WalletDummyData.formatIdr(totalIncome)}',
-            valueSize: valueSize,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Analitik Bulanan',
+                    style: AppTypography.itemTitle,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Tahun $selectedYear',
+                    style: AppTypography.caption,
+                  ),
+                ],
+              ),
+              const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _LegendDot(
+                    color: AppColors.accentDarkGreen,
+                    label: 'Masuk',
+                  ),
+                  SizedBox(width: AppSpacing.md),
+                  _LegendDot(
+                    color: AppColors.amountRed,
+                    label: 'Keluar',
+                  ),
+                ],
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
-          _SummaryBox(
-            icon: HugeIcons.strokeRoundedArrowUpRight01,
-            iconBg: AppColors.spendingBg,
-            iconColor: AppColors.amountRed,
-            label: 'Total Pengeluaran',
-            value: '-Rp ${WalletDummyData.formatIdr(totalSpending)}',
-            valueSize: valueSize,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SummaryBox extends StatelessWidget {
-  const _SummaryBox({
-    required this.icon,
-    required this.iconBg,
-    required this.iconColor,
-    required this.label,
-    required this.value,
-    required this.valueSize,
-  });
-
-  final List<List<dynamic>> icon;
-  final Color iconBg;
-  final Color iconColor;
-  final String label;
-  final String value;
-  final double valueSize;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.quickBoxBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.borderSubtle, width: 1),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: iconBg,
-              shape: BoxShape.circle,
+          const SizedBox(height: AppSpacing.lg),
+          SizedBox(
+            height: 118,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final m in months)
+                  Expanded(
+                    child: _MonthBarColumn(
+                      label: _shortMonthNames[m] ?? '',
+                      income: incomeByMonth[m] ?? 0,
+                      expense: expenseByMonth[m] ?? 0,
+                      maxValue: maxValue,
+                      isSelected: m == activeMonth,
+                      onTap: () => onMonthTap(m),
+                    ),
+                  ),
+              ],
             ),
-            alignment: Alignment.center,
-            child: HugeIcon(icon: icon, size: 20, color: iconColor),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceMuted,
+              borderRadius: BorderRadius.circular(AppRadii.innerBox),
+              border: AppBorders.subtle,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.textSecondary,
+                  '$activeMonthName $selectedYear',
+                  style: AppTypography.caption.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: valueSize,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                Flexible(
+                  child: Text(
+                    '+Rp ${WalletDummyData.formatIdr(activeIncome)} – -Rp ${WalletDummyData.formatIdr(activeExpense)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ),
               ],
@@ -541,77 +588,156 @@ class _SummaryBox extends StatelessWidget {
   }
 }
 
-class _PeriodDropdownPill<T> extends StatelessWidget {
-  const _PeriodDropdownPill({
-    required this.label,
-    required this.isActive,
-    required this.items,
-    required this.onSelected,
-  });
+class _LegendDot extends StatelessWidget {
+  const _LegendDot({required this.color, required this.label});
 
+  final Color color;
   final String label;
-  final bool isActive;
-  final List<PopupMenuEntry<T>> items;
-  final ValueChanged<T> onSelected;
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<T>(
-      onSelected: onSelected,
-      itemBuilder: (context) => items,
-      color: AppColors.surfaceWhite,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: isActive ? const Color(0xFFEEF4E6) : AppColors.surfaceWhite,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: isActive ? AppColors.accentOlive : const Color(0xFFEAEDEB),
-            width: 1,
-          ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        const SizedBox(width: 5),
+        Text(label, style: AppTypography.caption),
+      ],
+    );
+  }
+}
+
+class _MonthBarColumn extends StatelessWidget {
+  const _MonthBarColumn({
+    required this.label,
+    required this.income,
+    required this.expense,
+    required this.maxValue,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final int income;
+  final int expense;
+  final int maxValue;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    const maxBarHeight = 84.0;
+    final incomeHeight = income == 0
+        ? 4.0
+        : (income / maxValue * maxBarHeight).clamp(6.0, maxBarHeight);
+    final expenseHeight = expense == 0
+        ? 4.0
+        : (expense / maxValue * maxBarHeight).clamp(6.0, maxBarHeight);
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppColors.accentOliveTint
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Flexible(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  HugeIcon(
-                    icon: HugeIcons.strokeRoundedCalendar03,
-                    size: 16,
-                    color: isActive
-                        ? AppColors.accentOlive
-                        : AppColors.textSecondary,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  width: 8,
+                  height: incomeHeight,
+                  decoration: BoxDecoration(
+                    color: income == 0
+                        ? AppColors.borderInput
+                        : AppColors.accentDarkGreen,
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
                   ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: isActive
-                            ? AppColors.accentOlive
-                            : AppColors.textPrimary,
-                      ),
-                    ),
+                ),
+                const SizedBox(width: 4),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  width: 8,
+                  height: expenseHeight,
+                  decoration: BoxDecoration(
+                    color: expense == 0
+                        ? AppColors.borderInput
+                        : AppColors.amountRed,
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
                   ),
-                ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              style: AppTypography.caption.copyWith(
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected
+                    ? AppColors.accentDarkGreen
+                    : AppColors.textSecondary,
               ),
             ),
-            const SizedBox(width: 6),
-            HugeIcon(
-              icon: HugeIcons.strokeRoundedArrowDown01,
-              size: 16,
-              color:
-                  isActive ? AppColors.accentOlive : AppColors.textSecondary,
-            ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SheetDropdownField<T> extends StatelessWidget {
+  const _SheetDropdownField({
+    required this.value,
+    required this.items,
+    required this.onChanged,
+  });
+
+  final T value;
+  final List<DropdownMenuItem<T>> items;
+  final ValueChanged<T?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: AppSizes.tapTarget),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+        border: AppBorders.input,
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<T>(
+          value: value,
+          isExpanded: true,
+          dropdownColor: AppColors.surfaceWhite,
+          borderRadius: BorderRadius.circular(AppRadii.innerBox),
+          icon: const HugeIcon(
+            icon: HugeIcons.strokeRoundedArrowDown01,
+            size: 18,
+            color: AppColors.textSecondary,
+          ),
+          style: AppTypography.itemTitle.copyWith(fontSize: 13.5),
+          items: items,
+          onChanged: onChanged,
         ),
       ),
     );
@@ -632,28 +758,28 @@ class _FilterPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: isActive ? AppColors.accentOlive : AppColors.surfaceWhite,
-      borderRadius: BorderRadius.circular(999),
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(AppRadii.pill),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          constraints: const BoxConstraints(minHeight: AppSizes.tapTarget),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
+            color: isActive ? AppColors.accentOlive : AppColors.surfaceWhite,
+            borderRadius: BorderRadius.circular(AppRadii.pill),
             border: Border.all(
-              color:
-                  isActive ? AppColors.accentOlive : const Color(0xFFEAEDEB),
+              color: isActive ? AppColors.accentOlive : AppColors.borderInput,
               width: 1,
             ),
           ),
           alignment: Alignment.center,
           child: Text(
             label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+            style: AppTypography.buttonLabel.copyWith(
               color:
                   isActive ? AppColors.surfaceWhite : AppColors.textSecondary,
             ),
@@ -680,19 +806,17 @@ class _TransactionGroupSection extends StatelessWidget {
     final isDesktop = screenWidth >= 960;
     final isTablet = screenWidth >= 640 && screenWidth < 960;
     final columns = isDesktop ? 3 : (isTablet ? 2 : 1);
-    final gap = isDesktop ? 14.0 : (isTablet ? 12.0 : 10.0);
+    final gap = isDesktop ? 14.0 : (isTablet ? AppSpacing.md : 10.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
           child: Text(
             group.dateLabel,
-            style: const TextStyle(
-              fontSize: 12.5,
+            style: AppTypography.subtitle.copyWith(
               fontWeight: FontWeight.w700,
-              color: AppColors.textSecondary,
               letterSpacing: 0.12,
             ),
           ),
@@ -702,7 +826,7 @@ class _TransactionGroupSection extends StatelessWidget {
             children: [
               for (var i = 0; i < group.items.length; i++) ...[
                 if (i > 0) const SizedBox(height: 10),
-                _TxHistoryTile(
+                TransactionListTile(
                   item: group.items[i],
                   isCard: false,
                   onTap: () => onTransactionTap(group.items[i]),
@@ -727,7 +851,7 @@ class _TransactionGroupSection extends StatelessWidget {
           final item = group.items[index];
           rowChildren.add(
             Expanded(
-              child: _TxHistoryTile(
+              child: TransactionListTile(
                 item: item,
                 isCard: true,
                 onTap: () => onTransactionTap(item),
@@ -742,126 +866,5 @@ class _TransactionGroupSection extends StatelessWidget {
       rows.add(Row(children: rowChildren));
     }
     return Column(children: rows);
-  }
-}
-
-class _TxHistoryTile extends StatelessWidget {
-  const _TxHistoryTile({
-    required this.item,
-    required this.isCard,
-    required this.onTap,
-  });
-
-  final WalletTransactionData item;
-  final bool isCard;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final category = WalletDummyData.categoryById(item.categoryId);
-
-    return Material(
-      color: isCard ? AppColors.surfaceWhite : Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        hoverColor: const Color(0xFFF8FAF9),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 60),
-          padding: EdgeInsets.symmetric(
-            horizontal: isCard ? 14 : 10,
-            vertical: isCard ? 12 : 8,
-          ),
-          decoration: isCard
-              ? BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.borderSubtle, width: 1),
-                )
-              : null,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: category.bgColor,
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: HugeIcon(
-                        icon: category.icon,
-                        size: 20,
-                        color: category.fgColor,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            item.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            '${item.timeLabel} – ${category.name}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    item.formattedAmount,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: item.isIncome
-                          ? AppColors.textPrimary
-                          : AppColors.amountRed,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    item.status,
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }

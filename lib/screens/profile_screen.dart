@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/wallet_dummy_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/custom_marks.dart';
+import '../widgets/design_system.dart';
 
 class ProfileView extends StatefulWidget {
   const ProfileView({
@@ -11,12 +12,14 @@ class ProfileView extends StatefulWidget {
     required this.screenWidth,
     required this.topInset,
     required this.isDesktop,
+    required this.bottomPadding,
     required this.onFeedback,
   });
 
   final double screenWidth;
   final double topInset;
   final bool isDesktop;
+  final double bottomPadding;
   final ValueChanged<String> onFeedback;
 
   @override
@@ -39,155 +42,79 @@ class _ProfileViewState extends State<ProfileView> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = widget.screenWidth;
-    final horizontalPad = (screenWidth * 0.04).clamp(16.0, 32.0);
-    final headerTopPad =
-        widget.topInset + (screenWidth * 0.04).clamp(20.0, 28.0);
-    final overlapAmount = (screenWidth * 0.10).clamp(74.0, 88.0);
-    final backdropBottomExtra = (screenWidth * 0.03).clamp(16.0, 24.0);
-    final sectionGap = (screenWidth * 0.04).clamp(20.0, 26.0);
-    final titleSize = (screenWidth * 0.045).clamp(18.0, 22.0);
-    final sectionTitleSize = (screenWidth * 0.04).clamp(15.0, 16.5);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.fromLTRB(
-                horizontalPad,
-                headerTopPad,
-                horizontalPad,
-                overlapAmount + backdropBottomExtra,
-              ),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [AppColors.bgHeaderTop, AppColors.bgHeaderBottom],
+    return WalletBackdropPage(
+      screenWidth: screenWidth,
+      topInset: widget.topInset,
+      isDesktop: widget.isDesktop,
+      bottomPadding: widget.bottomPadding,
+      header: Align(
+        alignment: Alignment.centerLeft,
+        child: Text('Profil', style: AppTypography.pageTitle(screenWidth)),
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _ProfileHeaderCard(
+            screenWidth: screenWidth,
+            onEditTap: () => widget.onFeedback('Mode edit profil aktif'),
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          SectionHeader(
+            title: 'Kategori',
+            screenWidth: screenWidth,
+            trailing: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(8),
+              child: InkWell(
+                onTap: () => widget.onFeedback(
+                  'Membuka form tambah kategori',
                 ),
-                borderRadius: widget.isDesktop
-                    ? const BorderRadius.vertical(top: Radius.circular(28))
-                    : null,
-              ),
-              child: SizedBox(
-                height: 32,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Profil',
-                    style: TextStyle(
-                      fontSize: titleSize,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                      letterSpacing: -0.01 * titleSize,
-                    ),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
                   ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                horizontalPad,
-                headerTopPad + 32 + backdropBottomExtra,
-                horizontalPad,
-                0,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _ProfileHeaderCard(
-                    screenWidth: screenWidth,
-                    onEditTap: () =>
-                        widget.onFeedback('Mode edit profil aktif'),
-                  ),
-                  SizedBox(height: sectionGap),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Kategori',
-                          style: TextStyle(
-                            fontSize: sectionTitleSize,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        Material(
-                          color: Colors.transparent,
-                          borderRadius: BorderRadius.circular(8),
-                          child: InkWell(
-                            onTap: () => widget.onFeedback(
-                              'Membuka form tambah kategori',
-                            ),
-                            borderRadius: BorderRadius.circular(8),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: 44),
-                              child: const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 8),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    HugeIcon(
-                                      icon: HugeIcons.strokeRoundedAdd01,
-                                      size: 16,
-                                      color: AppColors.accentDarkGreen,
-                                    ),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      'Tambah',
-                                      style: TextStyle(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.accentDarkGreen,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  _buildCategoryGrid(screenWidth),
-                  SizedBox(height: sectionGap),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(
-                      'Cadangan Data',
-                      style: TextStyle(
-                        fontSize: sectionTitleSize,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const HugeIcon(
+                        icon: HugeIcons.strokeRoundedAdd01,
+                        size: 16,
+                        color: AppColors.accentDarkGreen,
                       ),
-                    ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        'Tambah',
+                        style: AppTypography.buttonLabel.copyWith(
+                          color: AppColors.accentDarkGreen,
+                        ),
+                      ),
+                    ],
                   ),
-                  _BackupCard(
-                    lastBackupText: _lastBackupText,
-                    onBackupNowTap: _handleBackupNow,
-                    onRestoreTap: () => widget.onFeedback(
-                      'Memeriksa file cadangan terbaru...',
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-          ],
-        ),
-        SizedBox(height: widget.isDesktop ? 36 : 16),
-      ],
+          ),
+          _buildCategoryGrid(screenWidth),
+          const SizedBox(height: AppSpacing.xxl),
+          SectionHeader(title: 'Cadangan Data', screenWidth: screenWidth),
+          _BackupCard(
+            lastBackupText: _lastBackupText,
+            onBackupNowTap: _handleBackupNow,
+            onRestoreTap: () => widget.onFeedback(
+              'Memeriksa file cadangan terbaru...',
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildCategoryGrid(double screenWidth) {
     final columns = screenWidth >= 640 ? 3 : 2;
-    final gap = screenWidth >= 640 ? 14.0 : 12.0;
+    final gap = screenWidth >= 640 ? 14.0 : AppSpacing.md;
     const categories = WalletDummyData.categories;
 
     final rows = <Widget>[];
@@ -228,123 +155,187 @@ class _ProfileHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final padding = (screenWidth * 0.04).clamp(18.0, 24.0);
-    final nameSize = (screenWidth * 0.042).clamp(16.0, 18.0);
     const user = WalletDummyData.userProfile;
 
-    return Container(
-      padding: EdgeInsets.all(padding),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceWhite,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.borderSubtle, width: 1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0E141715),
-            blurRadius: 32,
-            offset: Offset(0, 12),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return HeroCardContainer(
+      screenWidth: screenWidth,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
+          Container(
+            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+            decoration: const BoxDecoration(border: AppBorders.dividerBottom),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: const Color(0xFFF2F5F3),
-                      width: 2,
-                    ),
-                  ),
-                  child: NetworkOrInitialsAvatar(
-                    imageUrl: user.avatarUrl,
-                    initials: user.initials,
-                    size: 56,
-                  ),
-                ),
-                const SizedBox(width: 14),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
+                  child: Row(
                     children: [
-                      Text(
-                        user.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: nameSize,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                      Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: const Color(0xFFF2F5F3),
+                            width: 2,
+                          ),
+                        ),
+                        child: NetworkOrInitialsAvatar(
+                          imageUrl: user.avatarUrl,
+                          initials: user.initials,
+                          size: 56,
                         ),
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        user.email,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              user.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.sectionTitle(screenWidth),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              user.email,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.subtitle,
+                            ),
+                          ],
                         ),
                       ),
                     ],
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Semantics(
+                  button: true,
+                  label: 'Edit Nama',
+                  child: Material(
+                    color: AppColors.surfacePill,
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                    child: InkWell(
+                      onTap: onEditTap,
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
+                      hoverColor: const Color(0xFFEFF2F0),
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          minWidth: AppSizes.tapTarget,
+                          minHeight: AppSizes.tapTarget,
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                          border: AppBorders.card,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const HugeIcon(
+                              icon: HugeIcons.strokeRoundedPencilEdit01,
+                              size: 16,
+                              color: AppColors.textPrimary,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Ubah',
+                              style: AppTypography.buttonLabel.copyWith(
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 14),
-          Semantics(
-            button: true,
-            label: 'Edit Nama',
-            child: Material(
-              color: AppColors.pillBg,
-              borderRadius: BorderRadius.circular(999),
-              child: InkWell(
-                onTap: onEditTap,
-                borderRadius: BorderRadius.circular(999),
-                hoverColor: const Color(0xFFEFF2F0),
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: const Color(0xFFECEEED),
-                      width: 1,
-                    ),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      HugeIcon(
-                        icon: HugeIcons.strokeRoundedPencilEdit01,
-                        size: 16,
-                        color: AppColors.textPrimary,
-                      ),
-                      SizedBox(width: 6),
-                      Text(
-                        'Ubah',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
+          const SizedBox(height: AppSpacing.lg),
+          Row(
+            children: [
+              Expanded(
+                child: _ProfileStatItem(
+                  icon: HugeIcons.strokeRoundedWallet01,
+                  iconBg: AppColors.accentOliveTint,
+                  iconColor: AppColors.accentOlive,
+                  label: 'Akun Terhubung',
+                  value: '${WalletDummyData.wallets.length} Akun',
                 ),
               ),
-            ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: _ProfileStatItem(
+                  icon: HugeIcons.strokeRoundedArrowDataTransferHorizontal,
+                  iconBg: AppColors.incomeBg,
+                  iconColor: AppColors.accentDarkGreen,
+                  label: 'Total Transaksi',
+                  value: '${WalletDummyData.transactions.length} Transaksi',
+                ),
+              ),
+            ],
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ProfileStatItem extends StatelessWidget {
+  const _ProfileStatItem({
+    required this.icon,
+    required this.iconBg,
+    required this.iconColor,
+    required this.label,
+    required this.value,
+  });
+
+  final List<List<dynamic>> icon;
+  final Color iconBg;
+  final Color iconColor;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: iconBg,
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: HugeIcon(icon: icon, size: 18, color: iconColor),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.caption,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.itemAmount.copyWith(fontSize: 13),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -362,24 +353,21 @@ class _CategoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surfaceWhite,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppRadii.cardItem),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        hoverColor: const Color(0xFFFCFDFC),
+        borderRadius: BorderRadius.circular(AppRadii.cardItem),
+        hoverColor: AppColors.surfaceHover,
         child: Container(
           constraints: const BoxConstraints(minHeight: 68),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: 14,
+          ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFECEEED), width: 1),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x05141715),
-                blurRadius: 14,
-                offset: Offset(0, 4),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadii.cardItem),
+            border: AppBorders.card,
+            boxShadow: AppShadows.subtleCard,
           ),
           child: Row(
             children: [
@@ -391,9 +379,13 @@ class _CategoryTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,
-                child: HugeIcon(icon: item.icon, size: 20, color: item.fgColor),
+                child: HugeIcon(
+                  icon: item.icon,
+                  size: AppSizes.headerIcon,
+                  color: item.fgColor,
+                ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -403,22 +395,14 @@ class _CategoryTile extends StatelessWidget {
                       item.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
+                      style: AppTypography.itemTitle,
                     ),
                     const SizedBox(height: 2),
                     Text(
                       item.type,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textMuted,
-                      ),
+                      style: AppTypography.mutedSubtitle,
                     ),
                   ],
                 ),
@@ -448,25 +432,15 @@ class _BackupCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.surfaceWhite,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFECEEED), width: 1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06141715),
-            blurRadius: 16,
-            offset: Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadii.cardItem),
+        border: AppBorders.card,
+        boxShadow: AppShadows.subtleCard,
       ),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.only(bottom: 14),
-            decoration: const BoxDecoration(
-              border: Border(
-                bottom: BorderSide(color: AppColors.borderLight, width: 1),
-              ),
-            ),
+            decoration: const BoxDecoration(border: AppBorders.dividerBottom),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -474,11 +448,11 @@ class _BackupCard extends StatelessWidget {
                   child: Row(
                     children: [
                       Container(
-                        width: 44,
-                        height: 44,
+                        width: AppSizes.listAvatar,
+                        height: AppSizes.listAvatar,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEEF4E6),
-                          borderRadius: BorderRadius.circular(14),
+                          color: AppColors.accentOliveTint,
+                          borderRadius: BorderRadius.circular(AppRadii.iconBadge),
                         ),
                         alignment: Alignment.center,
                         child: const HugeIcon(
@@ -487,7 +461,7 @@ class _BackupCard extends StatelessWidget {
                           color: AppColors.accentOlive,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -496,22 +470,14 @@ class _BackupCard extends StatelessWidget {
                               'Cadangan Cloud & Lokal',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
-                              ),
+                              style: AppTypography.itemTitle,
                             ),
                             const SizedBox(height: 2),
                             Text(
                               lastBackupText,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.textSecondary,
-                              ),
+                              style: AppTypography.subtitle,
                             ),
                           ],
                         ),
@@ -519,20 +485,19 @@ class _BackupCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.md),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEEF6F1),
-                    borderRadius: BorderRadius.circular(999),
+                    color: AppColors.accentDarkGreenTint,
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Tersinkron',
-                    style: TextStyle(
-                      fontSize: 11,
+                    style: AppTypography.caption.copyWith(
                       fontWeight: FontWeight.w600,
                       color: AppColors.accentDarkGreen,
                     ),
@@ -541,19 +506,21 @@ class _BackupCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
           Row(
             children: [
               Expanded(
                 child: Material(
                   color: AppColors.accentOlive,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
                   child: InkWell(
                     onTap: onBackupNowTap,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
                     hoverColor: AppColors.accentOliveHover,
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 44),
+                      constraints: const BoxConstraints(
+                        minHeight: AppSizes.tapTarget,
+                      ),
                       child: const Padding(
                         padding: EdgeInsets.symmetric(
                           horizontal: 14,
@@ -573,11 +540,7 @@ class _BackupCard extends StatelessWidget {
                                 'Cadangkan Sekarang',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.surfaceWhite,
-                                ),
+                                style: AppTypography.buttonLabel,
                               ),
                             ),
                           ],
@@ -590,42 +553,39 @@ class _BackupCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Material(
-                  color: AppColors.pillBg,
-                  borderRadius: BorderRadius.circular(999),
+                  color: AppColors.surfacePill,
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
                   child: InkWell(
                     onTap: onRestoreTap,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
                     hoverColor: const Color(0xFFEFF2F0),
                     child: Container(
-                      constraints: const BoxConstraints(minHeight: 44),
+                      constraints: const BoxConstraints(
+                        minHeight: AppSizes.tapTarget,
+                      ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                          color: const Color(0xFFE6E9E7),
-                          width: 1,
-                        ),
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                        border: AppBorders.card,
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          HugeIcon(
+                          const HugeIcon(
                             icon: HugeIcons.strokeRoundedDownload01,
                             size: 18,
                             color: AppColors.textPrimary,
                           ),
-                          SizedBox(width: 6),
+                          const SizedBox(width: 6),
                           Flexible(
                             child: Text(
                               'Pulihkan Data',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
+                              style: AppTypography.buttonLabel.copyWith(
                                 color: AppColors.textPrimary,
                               ),
                             ),

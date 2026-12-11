@@ -2,6 +2,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'design_system.dart';
 
 class QuickAccessItemData {
   const QuickAccessItemData({
@@ -47,34 +48,23 @@ class QuickAccessSection extends StatelessWidget {
     final isDesktop = screenWidth >= 960;
     final isTabletOrLarger = screenWidth >= 640;
     final columns = (isTabletOrLarger || screenWidth <= 330) ? 2 : 4;
-    final gap = (screenWidth * 0.025).clamp(8.0, 16.0);
-    final titleSize = (screenWidth * 0.038).clamp(15.0, 17.0);
+    final gap = isTabletOrLarger ? AppSpacing.lg : AppSpacing.md;
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: Text(
-            'Akses Cepat',
-            style: TextStyle(
-              fontSize: titleSize,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ),
+        SectionHeader(title: 'Akses Cepat', screenWidth: screenWidth),
         _buildGrid(columns: columns, gap: gap),
       ],
     );
 
     if (isDesktop) {
       return Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(AppSpacing.xl),
         decoration: BoxDecoration(
-          color: AppColors.quickBoxBg,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.borderSubtle, width: 1),
+          color: AppColors.surfaceMuted,
+          borderRadius: BorderRadius.circular(AppRadii.cardHero),
+          border: AppBorders.subtle,
         ),
         child: content,
       );
@@ -124,10 +114,10 @@ class _QuickAccessTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppRadii.cardItem),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppRadii.cardItem),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 82),
           child: Column(
@@ -137,33 +127,25 @@ class _QuickAccessTile extends StatelessWidget {
                 width: double.infinity,
                 height: 58,
                 decoration: BoxDecoration(
-                  color: AppColors.quickBoxBg,
+                  color: AppColors.surfaceMuted,
                   borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: AppColors.borderSubtle, width: 1),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x05141715),
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
+                  border: AppBorders.subtle,
+                  boxShadow: AppShadows.subtleCard,
                 ),
                 alignment: Alignment.center,
                 child: HugeIcon(
                   icon: item.icon,
-                  size: 23,
+                  size: 22,
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               Text(
                 item.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
+                style: AppTypography.subtitle.copyWith(
                   color: AppColors.textQuickLabel,
                 ),
               ),

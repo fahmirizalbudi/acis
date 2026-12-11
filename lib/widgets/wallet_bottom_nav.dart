@@ -19,17 +19,23 @@ class WalletBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1040),
+    return RepaintBoundary(
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSizes.maxShellWidth),
         child: Stack(
           clipBehavior: Clip.none,
           alignment: Alignment.topCenter,
           children: [
             Container(
-              height: 74 + bottomInset,
-              padding: EdgeInsets.fromLTRB(8, 0, 8, bottomInset),
+              height: AppSizes.bottomNavHeight + bottomInset,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.sm,
+                0,
+                AppSpacing.sm,
+                bottomInset,
+              ),
               decoration: const BoxDecoration(
                 color: AppColors.surfaceWhite,
                 border: Border(
@@ -96,8 +102,8 @@ class WalletBottomNav extends StatelessWidget {
                     onTap: onScanTap,
                     customBorder: const CircleBorder(),
                     child: Container(
-                      width: 58,
-                      height: 58,
+                      width: AppSizes.scanButton,
+                      height: AppSizes.scanButton,
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
                         boxShadow: [
@@ -122,6 +128,7 @@ class WalletBottomNav extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }
@@ -150,20 +157,21 @@ class _NavItem extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          if (isActive)
-            Positioned(
-              top: 0,
-              child: Container(
-                width: 28,
-                height: 3,
-                decoration: const BoxDecoration(
-                  color: AppColors.accentDarkGreen,
-                  borderRadius: BorderRadius.vertical(
-                    bottom: Radius.circular(4),
-                  ),
+          Positioned(
+            top: 0,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              width: isActive ? 28 : 0,
+              height: 3,
+              decoration: const BoxDecoration(
+                color: AppColors.accentDarkGreen,
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(4),
                 ),
               ),
             ),
+          ),
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
