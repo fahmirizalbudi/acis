@@ -1,9 +1,68 @@
+import 'dart:async';
+
 import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/wallet_dummy_data.dart';
 import '../theme/app_theme.dart';
 import 'custom_marks.dart';
+
+OverlayEntry? _activeToastEntry;
+Timer? _activeToastTimer;
+
+void showAppToast(BuildContext context, String message) {
+  _activeToastTimer?.cancel();
+  _activeToastEntry?.remove();
+  _activeToastEntry = null;
+
+  final overlay = Overlay.maybeOf(context);
+  if (overlay == null) return;
+
+  final bottomInset = MediaQuery.paddingOf(context).bottom;
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (ctx) => Positioned(
+      left: AppSpacing.xl,
+      right: AppSpacing.xl,
+      bottom: AppSizes.bottomNavHeight + bottomInset + AppSpacing.lg,
+      child: IgnorePointer(
+        child: Center(
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 18,
+                vertical: 10,
+              ),
+              decoration: BoxDecoration(
+                color: const Color(0xE6141715),
+                borderRadius: BorderRadius.circular(AppRadii.pill),
+                boxShadow: AppShadows.heroCard,
+              ),
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style: AppTypography.buttonLabel.copyWith(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  overlay.insert(entry);
+  _activeToastEntry = entry;
+  _activeToastTimer = Timer(const Duration(seconds: 2), () {
+    entry.remove();
+    if (_activeToastEntry == entry) {
+      _activeToastEntry = null;
+    }
+  });
+}
 
 class WalletBackdropPage extends StatelessWidget {
   const WalletBackdropPage({
@@ -14,6 +73,7 @@ class WalletBackdropPage extends StatelessWidget {
     required this.bottomPadding,
     required this.header,
     required this.body,
+    this.onRefresh,
   });
 
   final double screenWidth;
@@ -22,6 +82,7 @@ class WalletBackdropPage extends StatelessWidget {
   final double bottomPadding;
   final Widget header;
   final Widget body;
+  final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -58,24 +119,29 @@ class WalletBackdropPage extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
-            padding: EdgeInsets.only(bottom: bottomPadding),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  width: double.infinity,
-                  height: AppSizes.backdropOverlap,
-                  color: AppColors.bgHeaderBottom,
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: horizontalPad),
-                  child: body,
-                ),
-              ],
+          child: RefreshIndicator(
+            color: AppColors.accentOlive,
+            backgroundColor: AppColors.surfaceWhite,
+            onRefresh: onRefresh ?? () async {},
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
+              padding: EdgeInsets.only(bottom: bottomPadding),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    height: AppSizes.backdropOverlap,
+                    color: AppColors.bgHeaderBottom,
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+                    child: body,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

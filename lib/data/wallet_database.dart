@@ -258,6 +258,27 @@ class WalletDatabase {
     });
   }
 
+  Future<void> updateCategory(CategoryData category) async {
+    final db = await database;
+    await db.update(
+      'categories',
+      {
+        'name': category.name,
+        'type': category.type,
+        'icon_key': keyForIcon(category.icon),
+        'bg_color': category.bgColor.toARGB32(),
+        'fg_color': category.fgColor.toARGB32(),
+      },
+      where: 'id = ?',
+      whereArgs: [category.id],
+    );
+  }
+
+  Future<void> deleteCategory(String categoryId) async {
+    final db = await database;
+    await db.delete('categories', where: 'id = ?', whereArgs: [categoryId]);
+  }
+
   Future<List<ConnectedWalletData>> loadWallets() async {
     final db = await database;
     final rows = await db.query('wallets');
@@ -295,6 +316,27 @@ class WalletDatabase {
       where: 'id = ?',
       whereArgs: [walletId],
     );
+  }
+
+  Future<void> updateWallet(ConnectedWalletData wallet) async {
+    final db = await database;
+    await db.update(
+      'wallets',
+      {
+        'name': wallet.name,
+        'account_masked': wallet.accountMasked,
+        'balance_value': wallet.balanceValue,
+        'type': wallet.type,
+        'logo_slug': wallet.logoSlug,
+      },
+      where: 'id = ?',
+      whereArgs: [wallet.id],
+    );
+  }
+
+  Future<void> deleteWallet(String walletId) async {
+    final db = await database;
+    await db.delete('wallets', where: 'id = ?', whereArgs: [walletId]);
   }
 
   Future<List<WalletTransactionData>> loadTransactions() async {

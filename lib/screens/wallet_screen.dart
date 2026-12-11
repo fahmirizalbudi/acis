@@ -19,6 +19,7 @@ class WalletView extends StatefulWidget {
     required this.onSettingsTap,
     required this.onLinkAccountTap,
     required this.onWalletTap,
+    this.onRefresh,
   });
 
   final WalletStore store;
@@ -29,6 +30,7 @@ class WalletView extends StatefulWidget {
   final VoidCallback onSettingsTap;
   final VoidCallback onLinkAccountTap;
   final ValueChanged<ConnectedWalletData> onWalletTap;
+  final Future<void> Function()? onRefresh;
 
   @override
   State<WalletView> createState() => _WalletViewState();
@@ -47,6 +49,7 @@ class _WalletViewState extends State<WalletView> {
       topInset: widget.topInset,
       isDesktop: widget.isDesktop,
       bottomPadding: widget.bottomPadding,
+      onRefresh: widget.onRefresh,
       header: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

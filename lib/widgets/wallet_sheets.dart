@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:idn_finlogos/idn_finlogos.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/wallet_dummy_data.dart';
@@ -595,21 +597,77 @@ Future<void> showBudgetSheet({
   );
 }
 
+class _WalletPresetOption {
+  const _WalletPresetOption({
+    required this.name,
+    required this.type,
+    required this.logoSlug,
+  });
+
+  final String name;
+  final String type;
+  final String? logoSlug;
+}
+
+List<_WalletPresetOption> _allWalletPresets() {
+  final banks = IdnFinLogos.byCategory('bank-logo').map(
+    (logo) => _WalletPresetOption(
+      name: logo.name,
+      type: 'Rekening Bank',
+      logoSlug: logo.slug,
+    ),
+  );
+  final ewallets = IdnFinLogos.byCategory('e-wallet').map(
+    (logo) => _WalletPresetOption(
+      name: logo.name,
+      type: 'E-Wallet',
+      logoSlug: logo.slug,
+    ),
+  );
+  return [
+    const _WalletPresetOption(
+      name: 'Uang Tunai',
+      type: 'Tunai',
+      logoSlug: null,
+    ),
+    ...ewallets,
+    ...banks,
+  ];
+}
+
 Future<void> showAddWalletSheet({
   required BuildContext context,
   required WalletStore store,
   required ValueChanged<String> onSuccess,
+}) =>
+    showWalletFormSheet(
+      context: context,
+      store: store,
+      onSuccess: onSuccess,
+    );
+
+Future<void> showWalletFormSheet({
+  required BuildContext context,
+  required WalletStore store,
+  ConnectedWalletData? existingWallet,
+  required ValueChanged<String> onSuccess,
 }) async {
-  const presets = [
-    ('Bank Rakyat Indonesia', 'Rekening Bank', 'bri'),
-    ('Bank Negara Indonesia', 'Rekening Bank', 'bni'),
-    ('DANA', 'E-Wallet', 'dana'),
-    ('OVO', 'E-Wallet', 'ovo'),
-    ('ShopeePay', 'E-Wallet', 'shopeepay'),
-  ];
-  var selectedPresetIndex = 0;
-  final accountController = TextEditingController(text: '•••• •••• 1234');
-  final balanceController = TextEditingController(text: '500000');
+  final isEditing = existingWallet != null;
+  final allPresets = _allWalletPresets();
+
+  var selectedSlug = existingWallet?.logoSlug;
+  var selectedType = existingWallet?.type ?? 'Tunai';
+  final nameController = TextEditingController(
+    text: existingWallet?.name ?? 'Uang Tunai',
+  );
+  final accountController = TextEditingController(
+    text: existingWallet?.accountMasked ?? 'Kas Tunai – Dompet Fisik',
+  );
+  final balanceController = TextEditingController(
+    text: (existingWallet?.balanceValue ?? 0).toString(),
+  );
+  final searchController = TextEditingController();
+  var searchQuery = '';
   String? errorText;
 
   await showModalBottomSheet<void>(
@@ -626,94 +684,332 @@ Future<void> showAddWalletSheet({
         builder: (context, setSheetState) {
           final bottomInset = MediaQuery.viewInsetsOf(context).bottom +
               MediaQuery.paddingOf(context).bottom;
-          return Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.md,
-              AppSpacing.xl,
-              AppSpacing.xl + bottomInset,
+          final filteredPresets = searchQuery.isEmpty
+              ? allPresets
+              : allPresets
+                  .where(
+                    (p) =>
+                        p.name.toLowerCase().contains(searchQuery) ||
+                        p.type.toLowerCase().contains(searchQuery),
+                  )
+                  .toList();
+
+          return ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.88,
             ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const _SheetHandle(),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    'Tambah Akun Dompet',
-                    style: AppTypography.sectionTitle(
-                      MediaQuery.sizeOf(context).width,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  const Text('Bank / E-Wallet', style: AppTypography.itemTitle),
-                  const SizedBox(height: AppSpacing.sm),
-                  _SheetDropdown<int>(
-                    value: selectedPresetIndex,
-                    items: [
-                      for (var i = 0; i < presets.length; i++)
-                        DropdownMenuItem<int>(
-                          value: i,
-                          child: Text(presets[i].$1),
-                        ),
-                    ],
-                    onChanged: (value) {
-                      if (value != null) {
-                        setSheetState(() => selectedPresetIndex = value);
-                      }
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  _SheetInputField(
-                    controller: accountController,
-                    label: 'Nomor Akun / Rekening',
-                    hint: 'Contoh: •••• •••• 1234',
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  _SheetInputField(
-                    controller: balanceController,
-                    label: 'Saldo Awal (Rp)',
-                    hint: 'Contoh: 500000',
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  ),
-                  if (errorText != null) ...[
-                    const SizedBox(height: AppSpacing.sm),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.md,
+                AppSpacing.xl,
+                AppSpacing.xl + bottomInset,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const _SheetHandle(),
+                    const SizedBox(height: AppSpacing.lg),
                     Text(
-                      errorText!,
-                      style: AppTypography.caption.copyWith(
-                        color: AppColors.amountRed,
+                      isEditing ? 'Edit Dompet' : 'Tambah Akun Dompet',
+                      style: AppTypography.sectionTitle(
+                        MediaQuery.sizeOf(context).width,
                       ),
                     ),
+                    const SizedBox(height: AppSpacing.lg),
+                    Text(
+                      'Pilih Bank / E-Wallet (${allPresets.length} opsi)',
+                      style: AppTypography.itemTitle,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Container(
+                      constraints: const BoxConstraints(
+                        minHeight: AppSizes.tapTarget,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceMuted,
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                        border: AppBorders.input,
+                      ),
+                      child: TextField(
+                        controller: searchController,
+                        onChanged: (val) => setSheetState(
+                          () => searchQuery = val.trim().toLowerCase(),
+                        ),
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          color: AppColors.textPrimary,
+                        ),
+                        decoration: const InputDecoration(
+                          hintText: 'Cari BCA, BRI, DANA, OVO, GoPay...',
+                          hintStyle: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textMuted,
+                          ),
+                          prefixIcon: Padding(
+                            padding: EdgeInsets.only(
+                              left: 14,
+                              right: AppSpacing.sm,
+                            ),
+                            child: HugeIcon(
+                              icon: HugeIcons.strokeRoundedSearch01,
+                              size: 18,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                          prefixIconConstraints: BoxConstraints(
+                            minWidth: 40,
+                            minHeight: AppSizes.tapTarget,
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.md,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      height: 156,
+                      child: Material(
+                        color: AppColors.surfaceMuted,
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(AppRadii.innerBox),
+                          side: const BorderSide(
+                            color: AppColors.borderSubtle,
+                            width: 1,
+                          ),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: filteredPresets.isEmpty
+                            ? const Center(
+                                child: Text(
+                                  'Bank / e-wallet tidak ditemukan',
+                                  style: AppTypography.subtitle,
+                                ),
+                              )
+                            : ListView.builder(
+                                padding: const EdgeInsets.all(AppSpacing.xs),
+                                itemCount: filteredPresets.length,
+                                itemBuilder: (context, index) {
+                                  final preset = filteredPresets[index];
+                                  final isSelected =
+                                      preset.logoSlug == selectedSlug &&
+                                          (preset.logoSlug != null ||
+                                              nameController.text ==
+                                                  preset.name);
+                                  final logo = preset.logoSlug != null
+                                      ? IdnFinLogos.get(preset.logoSlug!)
+                                      : null;
+
+                                  return ListTile(
+                                    dense: true,
+                                    selected: isSelected,
+                                    selectedTileColor:
+                                        AppColors.accentOliveTint,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadii.listTile,
+                                      ),
+                                    ),
+                                    leading: SizedBox(
+                                      width: 40,
+                                      height: 30,
+                                      child: Center(
+                                        child: logo != null
+                                            ? SvgPicture.asset(
+                                                logo.assetPath,
+                                                width: 38,
+                                                height: 28,
+                                                fit: BoxFit.contain,
+                                              )
+                                            : const HugeIcon(
+                                                icon: HugeIcons
+                                                    .strokeRoundedWallet01,
+                                                size: 20,
+                                                color: AppColors.accentOlive,
+                                              ),
+                                      ),
+                                    ),
+                                    title: Text(
+                                      preset.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.itemTitle.copyWith(
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                    subtitle: Text(
+                                      preset.type,
+                                      style: AppTypography.caption,
+                                    ),
+                                    onTap: () {
+                                      setSheetState(() {
+                                        selectedSlug = preset.logoSlug;
+                                        selectedType = preset.type;
+                                        nameController.text = preset.name;
+                                        if (preset.logoSlug == null &&
+                                            accountController.text.isEmpty) {
+                                          accountController.text =
+                                              'Kas Tunai – Dompet Fisik';
+                                        }
+                                      });
+                                    },
+                                  );
+                                },
+                              ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    _SheetInputField(
+                      controller: nameController,
+                      label: 'Nama Dompet',
+                      hint: 'Contoh: Bank Central Asia',
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    _SheetInputField(
+                      controller: accountController,
+                      label: 'Nomor Akun / Keterangan',
+                      hint: 'Contoh: •••• •••• 1234',
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    _SheetInputField(
+                      controller: balanceController,
+                      label: isEditing ? 'Saldo (Rp)' : 'Saldo Awal (Rp)',
+                      hint: 'Contoh: 500000',
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    ),
+                    if (errorText != null) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        errorText!,
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.amountRed,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.xl),
+                    PrimaryPillButton(
+                      label: isEditing ? 'Simpan Perubahan' : 'Simpan Akun',
+                      onTap: () async {
+                        final name = nameController.text.trim();
+                        final account = accountController.text.trim();
+                        final balance =
+                            int.tryParse(balanceController.text) ?? -1;
+                        if (name.isEmpty || account.isEmpty || balance < 0) {
+                          setSheetState(() {
+                            errorText =
+                                'Lengkapi nama, nomor akun, dan saldo valid.';
+                          });
+                          return;
+                        }
+                        if (isEditing) {
+                          await store.updateWallet(
+                            ConnectedWalletData(
+                              id: existingWallet.id,
+                              name: name,
+                              accountMasked: account,
+                              balanceValue: balance,
+                              type: selectedType,
+                              logoSlug: selectedSlug,
+                            ),
+                          );
+                          if (sheetContext.mounted) {
+                            Navigator.of(sheetContext).pop();
+                          }
+                          onSuccess('$name berhasil diperbarui');
+                        } else {
+                          await store.addWallet(
+                            name: name,
+                            accountMasked: account,
+                            initialBalance: balance,
+                            type: selectedType,
+                            logoSlug: selectedSlug,
+                          );
+                          if (sheetContext.mounted) {
+                            Navigator.of(sheetContext).pop();
+                          }
+                          onSuccess('$name berhasil ditambahkan');
+                        }
+                      },
+                    ),
+                    if (isEditing) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () {
+                                Navigator.of(sheetContext).pop();
+                                showTopUpSheet(
+                                  context: context,
+                                  store: store,
+                                  initialWalletId: existingWallet.id,
+                                  onSuccess: onSuccess,
+                                );
+                              },
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(
+                                  double.infinity,
+                                  AppSizes.tapTarget,
+                                ),
+                                side: const BorderSide(
+                                  color: AppColors.accentOlive,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadii.pill),
+                                ),
+                              ),
+                              child: Text(
+                                'Isi Saldo',
+                                style: AppTypography.buttonLabel.copyWith(
+                                  color: AppColors.accentOlive,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () async {
+                                await store.deleteWallet(existingWallet.id);
+                                if (sheetContext.mounted) {
+                                  Navigator.of(sheetContext).pop();
+                                }
+                                onSuccess('${existingWallet.name} dihapus');
+                              },
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(
+                                  double.infinity,
+                                  AppSizes.tapTarget,
+                                ),
+                                side: const BorderSide(
+                                  color: AppColors.amountRed,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadii.pill),
+                                ),
+                              ),
+                              child: Text(
+                                'Hapus Dompet',
+                                style: AppTypography.buttonLabel.copyWith(
+                                  color: AppColors.amountRed,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
-                  const SizedBox(height: AppSpacing.xl),
-                  PrimaryPillButton(
-                    label: 'Simpan Akun',
-                    onTap: () async {
-                      final account = accountController.text.trim();
-                      final balance = int.tryParse(balanceController.text) ?? -1;
-                      if (account.isEmpty || balance < 0) {
-                        setSheetState(() {
-                          errorText = 'Lengkapi nomor akun dan saldo awal.';
-                        });
-                        return;
-                      }
-                      final preset = presets[selectedPresetIndex];
-                      await store.addWallet(
-                        name: preset.$1,
-                        accountMasked: account,
-                        initialBalance: balance,
-                        type: preset.$2,
-                        logoSlug: preset.$3,
-                      );
-                      if (sheetContext.mounted) {
-                        Navigator.of(sheetContext).pop();
-                      }
-                      onSuccess('${preset.$1} berhasil ditambahkan');
-                    },
-                  ),
-                ],
+                ),
               ),
             ),
           );
@@ -821,9 +1117,24 @@ Future<void> showAddCategorySheet({
   required BuildContext context,
   required WalletStore store,
   required ValueChanged<String> onSuccess,
+}) =>
+    showCategoryFormSheet(
+      context: context,
+      store: store,
+      onSuccess: onSuccess,
+    );
+
+Future<void> showCategoryFormSheet({
+  required BuildContext context,
+  required WalletStore store,
+  CategoryData? existingCategory,
+  required ValueChanged<String> onSuccess,
 }) async {
-  final nameController = TextEditingController();
-  var selectedType = 'Pengeluaran';
+  final isEditing = existingCategory != null;
+  final nameController = TextEditingController(
+    text: existingCategory?.name ?? '',
+  );
+  var selectedType = existingCategory?.type ?? 'Pengeluaran';
   const iconOptions = [
     (
       'Makanan',
@@ -832,8 +1143,14 @@ Future<void> showAddCategorySheet({
       Color(0xFFE66A22),
     ),
     (
-      'Listrik',
-      HugeIcons.strokeRoundedFlash,
+      'Transportasi',
+      HugeIcons.strokeRoundedCar01,
+      Color(0xFFEBF3FC),
+      Color(0xFF1C6DD0),
+    ),
+    (
+      'Tagihan',
+      HugeIcons.strokeRoundedReceipt,
       AppColors.spendingBg,
       AppColors.spendingIcon,
     ),
@@ -844,13 +1161,47 @@ Future<void> showAddCategorySheet({
       AppColors.savedIcon,
     ),
     (
-      'Tabungan',
-      HugeIcons.strokeRoundedPiggyBank,
+      'Pemasukan',
+      HugeIcons.strokeRoundedMoneyReceive01,
       AppColors.accentOliveTint,
       AppColors.accentOlive,
     ),
+    (
+      'Umum',
+      HugeIcons.strokeRoundedDashboardSquare01,
+      Color(0xFFF2F4F3),
+      AppColors.textQuickLabel,
+    ),
+    (
+      'Dompet',
+      HugeIcons.strokeRoundedWallet01,
+      AppColors.incomeBg,
+      AppColors.accentDarkGreen,
+    ),
+    (
+      'Listrik',
+      HugeIcons.strokeRoundedFlash,
+      Color(0xFFFFF8E1),
+      Color(0xFFD97706),
+    ),
+    (
+      'Tabungan',
+      HugeIcons.strokeRoundedPiggyBank,
+      Color(0xFFEAF7FB),
+      Color(0xFF0284C7),
+    ),
+    (
+      'Transfer',
+      HugeIcons.strokeRoundedArrowDataTransferHorizontal,
+      Color(0xFFF3E8FF),
+      Color(0xFF7E22CE),
+    ),
   ];
-  var selectedIconIdx = 0;
+  var selectedIconIdx = existingCategory != null
+      ? iconOptions
+          .indexWhere((opt) => opt.$2 == existingCategory.icon)
+          .clamp(0, iconOptions.length - 1)
+      : 0;
   String? errorText;
 
   await showModalBottomSheet<void>(
@@ -882,7 +1233,7 @@ Future<void> showAddCategorySheet({
                   const _SheetHandle(),
                   const SizedBox(height: AppSpacing.lg),
                   Text(
-                    'Tambah Kategori',
+                    isEditing ? 'Edit Kategori' : 'Tambah Kategori',
                     style: AppTypography.sectionTitle(
                       MediaQuery.sizeOf(context).width,
                     ),
@@ -918,10 +1269,11 @@ Future<void> showAddCategorySheet({
                   const SizedBox(height: AppSpacing.md),
                   const Text('Pilih Ikon', style: AppTypography.itemTitle),
                   const SizedBox(height: AppSpacing.sm),
-                  Row(
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
                     children: [
-                      for (var i = 0; i < iconOptions.length; i++) ...[
-                        if (i > 0) const SizedBox(width: AppSpacing.sm),
+                      for (var i = 0; i < iconOptions.length; i++)
                         GestureDetector(
                           onTap: () => setSheetState(() => selectedIconIdx = i),
                           child: Container(
@@ -947,7 +1299,6 @@ Future<void> showAddCategorySheet({
                             ),
                           ),
                         ),
-                      ],
                     ],
                   ),
                   if (errorText != null) ...[
@@ -961,7 +1312,7 @@ Future<void> showAddCategorySheet({
                   ],
                   const SizedBox(height: AppSpacing.xl),
                   PrimaryPillButton(
-                    label: 'Simpan Kategori',
+                    label: isEditing ? 'Simpan Perubahan' : 'Simpan Kategori',
                     onTap: () async {
                       final name = nameController.text.trim();
                       if (name.isEmpty) {
@@ -971,19 +1322,64 @@ Future<void> showAddCategorySheet({
                         return;
                       }
                       final option = iconOptions[selectedIconIdx];
-                      await store.addCategory(
-                        name: name,
-                        type: selectedType,
-                        icon: option.$2,
-                        bgColor: option.$3,
-                        fgColor: option.$4,
-                      );
-                      if (sheetContext.mounted) {
-                        Navigator.of(sheetContext).pop();
+                      if (isEditing) {
+                        await store.updateCategory(
+                          CategoryData(
+                            id: existingCategory.id,
+                            name: name,
+                            type: selectedType,
+                            icon: option.$2,
+                            bgColor: option.$3,
+                            fgColor: option.$4,
+                          ),
+                        );
+                        if (sheetContext.mounted) {
+                          Navigator.of(sheetContext).pop();
+                        }
+                        onSuccess('Kategori "$name" diperbarui');
+                      } else {
+                        await store.addCategory(
+                          name: name,
+                          type: selectedType,
+                          icon: option.$2,
+                          bgColor: option.$3,
+                          fgColor: option.$4,
+                        );
+                        if (sheetContext.mounted) {
+                          Navigator.of(sheetContext).pop();
+                        }
+                        onSuccess('Kategori "$name" ditambahkan');
                       }
-                      onSuccess('Kategori "$name" ditambahkan');
                     },
                   ),
+                  if (isEditing) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    OutlinedButton(
+                      onPressed: () async {
+                        await store.deleteCategory(existingCategory.id);
+                        if (sheetContext.mounted) {
+                          Navigator.of(sheetContext).pop();
+                        }
+                        onSuccess('Kategori "${existingCategory.name}" dihapus');
+                      },
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(
+                          double.infinity,
+                          AppSizes.tapTarget,
+                        ),
+                        side: const BorderSide(color: AppColors.amountRed),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
+                      ),
+                      child: Text(
+                        'Hapus Kategori',
+                        style: AppTypography.buttonLabel.copyWith(
+                          color: AppColors.amountRed,
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

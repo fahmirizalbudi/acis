@@ -28,6 +28,7 @@ class TransactionHistoryView extends StatefulWidget {
     required this.bottomPadding,
     required this.onDownloadTap,
     required this.onTransactionTap,
+    this.onRefresh,
   });
 
   final WalletStore store;
@@ -37,6 +38,7 @@ class TransactionHistoryView extends StatefulWidget {
   final double bottomPadding;
   final VoidCallback onDownloadTap;
   final ValueChanged<WalletTransactionData> onTransactionTap;
+  final Future<void> Function()? onRefresh;
 
   @override
   State<TransactionHistoryView> createState() => _TransactionHistoryViewState();
@@ -46,8 +48,8 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   TxFilterType _activeFilter = TxFilterType.all;
-  int? _selectedMonth;
-  int? _selectedYear;
+  int? _selectedMonth = DateTime.now().month;
+  int? _selectedYear = DateTime.now().year;
   String _searchQuery = '';
   bool _isSearchFocused = false;
 
@@ -97,11 +99,12 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
   }
 
   void _openPeriodFilterSheet() {
-    final availableYears = widget.store.transactions
-        .map((t) => t.year)
-        .toSet()
-        .toList()
-      ..sort((a, b) => b.compareTo(a));
+    final yearSet = widget.store.transactions.map((t) => t.year).toSet()
+      ..add(DateTime.now().year);
+    if (_selectedYear != null) {
+      yearSet.add(_selectedYear!);
+    }
+    final availableYears = yearSet.toList()..sort((a, b) => b.compareTo(a));
 
     int? tempMonth = _selectedMonth;
     int? tempYear = _selectedYear;
@@ -243,6 +246,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
       topInset: widget.topInset,
       isDesktop: widget.isDesktop,
       bottomPadding: widget.bottomPadding,
+      onRefresh: widget.onRefresh,
       header: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -280,7 +284,12 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
           _MonthlyAnalyticsCard(
             transactions: widget.store.transactions,
             screenWidth: screenWidth,
-            selectedYear: _selectedYear ?? 2025,
+            selectedYear: _selectedYear ??
+                (widget.store.transactions.isNotEmpty
+                    ? widget.store.transactions
+                        .map((t) => t.year)
+                        .reduce((a, b) => a > b ? a : b)
+                    : DateTime.now().year),
             selectedMonth: _selectedMonth,
             onMonthTap: (month) {
               setState(() {
@@ -466,9 +475,10 @@ class _MonthlyAnalyticsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final months = selectedYear == 2024
-        ? const [7, 8, 9, 10, 11, 12]
-        : const [3, 4, 5, 6, 7, 8];
+    final anchorMonth = selectedMonth ?? DateTime.now().month;
+    final months = anchorMonth <= 6
+        ? const [1, 2, 3, 4, 5, 6]
+        : const [7, 8, 9, 10, 11, 12];
 
     final incomeByMonth = <int, int>{};
     final expenseByMonth = <int, int>{};

@@ -17,6 +17,7 @@ class ProfileView extends StatelessWidget {
     required this.isDesktop,
     required this.bottomPadding,
     required this.onFeedback,
+    this.onRefresh,
   });
 
   final WalletStore store;
@@ -25,6 +26,7 @@ class ProfileView extends StatelessWidget {
   final bool isDesktop;
   final double bottomPadding;
   final ValueChanged<String> onFeedback;
+  final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +35,7 @@ class ProfileView extends StatelessWidget {
       topInset: topInset,
       isDesktop: isDesktop,
       bottomPadding: bottomPadding,
+      onRefresh: onRefresh,
       header: Align(
         alignment: Alignment.centerLeft,
         child: Text('Profil', style: AppTypography.pageTitle(screenWidth)),
@@ -103,7 +106,7 @@ class ProfileView extends StatelessWidget {
               ),
             )
           else
-            _buildCategoryGrid(screenWidth, store.categories),
+            _buildCategoryGrid(context, screenWidth, store.categories),
           const SizedBox(height: AppSpacing.xxl),
           SectionHeader(title: 'Cadangan Data', screenWidth: screenWidth),
           _BackupCard(
@@ -123,6 +126,7 @@ class ProfileView extends StatelessWidget {
   }
 
   Widget _buildCategoryGrid(
+    BuildContext context,
     double screenWidth,
     List<CategoryData> categories,
   ) {
@@ -141,7 +145,12 @@ class ProfileView extends StatelessWidget {
             Expanded(
               child: _CategoryTile(
                 item: item,
-                onTap: () => onFeedback('Kategori: ${item.name} (${item.type})'),
+                onTap: () => showCategoryFormSheet(
+                  context: context,
+                  store: store,
+                  existingCategory: item,
+                  onSuccess: onFeedback,
+                ),
               ),
             ),
           );

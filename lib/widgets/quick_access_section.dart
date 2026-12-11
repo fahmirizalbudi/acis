@@ -112,48 +112,49 @@ class _QuickAccessTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(AppRadii.cardItem),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.cardItem),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 82),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          button: true,
+          label: item.label,
+          child: Material(
+            color: AppColors.surfaceMuted,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28),
+              side: const BorderSide(color: AppColors.borderSubtle, width: 1),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(28),
+              hoverColor: AppColors.bgHeaderBottom,
+              child: SizedBox(
                 width: double.infinity,
                 height: 58,
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceMuted,
-                  borderRadius: BorderRadius.circular(28),
-                  border: AppBorders.subtle,
-                  boxShadow: AppShadows.subtleCard,
-                ),
-                alignment: Alignment.center,
-                child: HugeIcon(
-                  icon: item.icon,
-                  size: 22,
-                  color: AppColors.textPrimary,
+                child: Center(
+                  child: HugeIcon(
+                    icon: item.icon,
+                    size: 22,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                item.label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: AppTypography.subtitle.copyWith(
-                  fontSize: 11.5,
-                  color: AppColors.textQuickLabel,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          item.label,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: AppTypography.subtitle.copyWith(
+            fontSize: 11.5,
+            color: AppColors.textQuickLabel,
+          ),
+        ),
+      ],
     );
   }
 }

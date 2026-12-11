@@ -61,16 +61,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   void _showActionFeedback(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.accentDarkGreen,
-          duration: const Duration(seconds: 2),
-        ),
-      );
+    showAppToast(context, message);
   }
 
   void _handleQuickAccess(String label) {
@@ -108,13 +99,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           onSuccess: _showActionFeedback,
         );
       case 'Anggaran':
-        showBudgetSheet(
-          context: context,
-          store: _store,
-          onSuccess: _showActionFeedback,
-        );
+        _showActionFeedback('Coming Soon');
       default:
-        _showActionFeedback('Menu $label dipilih');
+        _showActionFeedback('Coming Soon');
     }
   }
 
@@ -181,8 +168,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 isDesktop: isDesktop,
                                 bottomPadding: pageBottomPad,
                                 onDownloadTap: () => _showActionFeedback(
-                                  'Mutasi siap (${_store.transactions.length} transaksi)',
+                                  'Coming Soon',
                                 ),
+                                onRefresh: _store.reloadFromDatabase,
                                 onTransactionTap: (tx) =>
                                     showTransactionDetailSheet(
                                   context: context,
@@ -199,18 +187,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 topInset: isDesktop ? 0 : topInset,
                                 isDesktop: isDesktop,
                                 bottomPadding: pageBottomPad,
+                                onRefresh: _store.reloadFromDatabase,
                                 onSettingsTap: () => _showActionFeedback(
-                                  'Total ${_store.wallets.length} dompet tersimpan di SQLite',
+                                  'Coming Soon',
                                 ),
                                 onLinkAccountTap: () => showAddWalletSheet(
                                   context: context,
                                   store: _store,
                                   onSuccess: _showActionFeedback,
                                 ),
-                                onWalletTap: (wallet) => showTopUpSheet(
+                                onWalletTap: (wallet) => showWalletFormSheet(
                                   context: context,
                                   store: _store,
-                                  initialWalletId: wallet.id,
+                                  existingWallet: wallet,
                                   onSuccess: _showActionFeedback,
                                 ),
                               ),
@@ -222,6 +211,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 topInset: isDesktop ? 0 : topInset,
                                 isDesktop: isDesktop,
                                 bottomPadding: pageBottomPad,
+                                onRefresh: _store.reloadFromDatabase,
                                 onFeedback: _showActionFeedback,
                               ),
                             ),
@@ -359,12 +349,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       topInset: topInset,
       isDesktop: isDesktop,
       bottomPadding: bottomPadding,
+      onRefresh: _store.reloadFromDatabase,
       header: _HomeHeaderBar(
         user: _store.userProfile,
         screenWidth: screenWidth,
-        onNotificationTap: () => _showActionFeedback(
-          'Anggaran bulan ini: Rp ${WalletDummyData.formatIdr(_store.currentMonthSpending)} / Rp ${WalletDummyData.formatIdr(_store.monthlyBudget)}',
-        ),
+        onNotificationTap: () => _showActionFeedback('Coming Soon'),
       ),
       body: bodyContent,
     );

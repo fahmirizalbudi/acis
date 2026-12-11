@@ -23,7 +23,10 @@ class RecentTransactionsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDesktop = screenWidth >= 960;
-    final recentItems = store.transactions.take(3).toList();
+    final recentItems = store.transactions
+        .where((tx) => tx.dateGroup.startsWith('Hari Ini'))
+        .take(5)
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

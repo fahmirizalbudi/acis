@@ -341,6 +341,21 @@ class WalletStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updateWallet(ConnectedWalletData updated) async {
+    await _db.updateWallet(updated);
+    final idx = _wallets.indexWhere((w) => w.id == updated.id);
+    if (idx != -1) {
+      _wallets[idx] = updated;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteWallet(String walletId) async {
+    await _db.deleteWallet(walletId);
+    _wallets = _wallets.where((w) => w.id != walletId).toList();
+    notifyListeners();
+  }
+
   Future<void> updateProfile({
     required String name,
     required String email,
@@ -380,6 +395,21 @@ class WalletStore extends ChangeNotifier {
     );
     await _db.insertCategory(category);
     _categories = [..._categories, category];
+    notifyListeners();
+  }
+
+  Future<void> updateCategory(CategoryData updated) async {
+    await _db.updateCategory(updated);
+    final idx = _categories.indexWhere((c) => c.id == updated.id);
+    if (idx != -1) {
+      _categories[idx] = updated;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteCategory(String categoryId) async {
+    await _db.deleteCategory(categoryId);
+    _categories = _categories.where((c) => c.id != categoryId).toList();
     notifyListeners();
   }
 

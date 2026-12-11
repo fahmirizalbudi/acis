@@ -122,6 +122,7 @@ void main() {
     expect(find.text('Transaksi'), findsOneWidget);
     expect(find.text('Dompet'), findsOneWidget);
     expect(find.text('Profil'), findsOneWidget);
+    expect(find.byType(RefreshIndicator), findsWidgets);
 
     // Toggle balance visibility
     await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEyeOff));
@@ -146,6 +147,13 @@ void main() {
     final headerTopAfter =
         tester.getTopLeft(find.text('Zachary Alpiana 👋')).dy;
     expect(headerTopAfter, equals(headerTopBefore));
+
+    // Quick access 'Anggaran' shows Android-style Coming Soon toast
+    await tester.tap(findHugeIcon(HugeIcons.strokeRoundedPiggyBank));
+    await tester.pump();
+    expect(find.text('Coming Soon'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('Supports horizontal swipe/slide between tabs', (
@@ -195,6 +203,16 @@ void main() {
 
     expect(find.text('Riwayat Transaksi'), findsOneWidget);
     expect(find.text('Analitik Bulanan'), findsOneWidget);
+    expect(find.text('Tahun ${DateTime.now().year}'), findsOneWidget);
+    expect(find.byType(RefreshIndicator), findsWidgets);
+
+    // Reset default active month/year filter to inspect seeded 2024/2025 history
+    await tester.tap(find.bySemanticsLabel('Filter Bulan dan Tahun'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset'));
+    await tester.pump();
+    await tester.tap(find.text('Terapkan Filter'));
+    await tester.pumpAndSettle();
     expect(find.text('Tahun 2025'), findsOneWidget);
 
     // Tap month bar 'Jul' in analytics chart filters to Juli 2025
@@ -411,6 +429,8 @@ void main() {
       findsNothing,
     );
     expect(find.textContaining('Terakhir dibackup: Baru saja,'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('Profile renders cleanly on tablet and desktop widths', (
@@ -444,8 +464,8 @@ void main() {
     await tester.pumpWidget(EWalletApp(store: store));
     await tester.pump();
 
-    // 1. Add Pengeluaran via Akses Cepat
-    await tester.tap(find.text('Pengeluaran'));
+    // 1. Add Pengeluaran via Akses Cepat (tap button, not label)
+    await tester.tap(findHugeIcon(HugeIcons.strokeRoundedArrowUpRight01));
     await tester.pumpAndSettle();
     expect(find.text('Catat Pengeluaran'), findsOneWidget);
 
@@ -460,18 +480,42 @@ void main() {
     expect(find.text('Beli Buku Flutter'), findsOneWidget);
     expect(find.text('1.400.000'), findsOneWidget);
 
-    // Wait for SnackBar to dismiss before tapping bottom nav
+    // Wait for Toast to dismiss before tapping bottom nav
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
 
-    // 2. Add Wallet via Dompet tab
+    // 2. Add Wallet via Dompet tab using idn_finlogos search picker
     await tester.tap(find.text('Dompet'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tambah Akun'));
     await tester.pumpAndSettle();
+    expect(find.text('Tambah Akun Dompet'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(0), 'dana');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('DANA').first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Simpan Akun'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Simpan Akun'));
     await tester.pumpAndSettle();
     expect(find.text('7 Akun'), findsOneWidget);
-    expect(find.text('Bank Rakyat Indonesia'), findsOneWidget);
+    expect(find.text('DANA'), findsOneWidget);
+
+    // Wait for Toast to dismiss, then tap DANA to edit & delete
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('DANA'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('DANA'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Dompet'), findsOneWidget);
+    await tester.ensureVisible(find.text('Hapus Dompet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hapus Dompet'));
+    await tester.pumpAndSettle();
+    expect(find.text('6 Akun'), findsOneWidget);
+    expect(find.text('DANA'), findsNothing);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
   });
 }
