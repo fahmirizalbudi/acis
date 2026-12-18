@@ -1,4 +1,3 @@
-import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -22,17 +21,15 @@ class CategoryData {
     required this.id,
     required this.name,
     required this.type,
-    required this.icon,
-    required this.bgColor,
-    required this.fgColor,
+    required this.emoji,
+    this.bgColor = AppColors.categoryBadgeBg,
   });
 
   final String id;
   final String name;
   final String type;
-  final List<List<dynamic>> icon;
+  final String emoji;
   final Color bgColor;
-  final Color fgColor;
 }
 
 class WalletTransactionData {
@@ -136,49 +133,37 @@ class WalletDummyData {
       id: 'makanan',
       name: 'Makanan',
       type: 'Pengeluaran',
-      icon: HugeIcons.strokeRoundedRestaurant01,
-      bgColor: Color(0xFFFFF3EB),
-      fgColor: Color(0xFFE66A22),
+      emoji: '🍽️',
     ),
     CategoryData(
       id: 'transportasi',
       name: 'Transportasi',
       type: 'Pengeluaran',
-      icon: HugeIcons.strokeRoundedCar01,
-      bgColor: Color(0xFFEBF3FC),
-      fgColor: Color(0xFF1C6DD0),
+      emoji: '🚗',
     ),
     CategoryData(
       id: 'tagihan',
       name: 'Tagihan',
       type: 'Pengeluaran',
-      icon: HugeIcons.strokeRoundedReceipt,
-      bgColor: AppColors.spendingBg,
-      fgColor: AppColors.spendingIcon,
+      emoji: '🧾',
     ),
     CategoryData(
       id: 'belanja',
       name: 'Belanja',
       type: 'Pengeluaran',
-      icon: HugeIcons.strokeRoundedShoppingBag01,
-      bgColor: AppColors.savedBg,
-      fgColor: AppColors.savedIcon,
+      emoji: '🛍️',
     ),
     CategoryData(
       id: 'gaji',
       name: 'Gaji',
       type: 'Pemasukan',
-      icon: HugeIcons.strokeRoundedMoneyReceive01,
-      bgColor: Color(0xFFEEF4E6),
-      fgColor: AppColors.accentOlive,
+      emoji: '💰',
     ),
     CategoryData(
       id: 'lainnya',
       name: 'Lainnya',
       type: 'Umum',
-      icon: HugeIcons.strokeRoundedDashboardSquare01,
-      bgColor: Color(0xFFF2F4F3),
-      fgColor: AppColors.textQuickLabel,
+      emoji: '📦',
     ),
   ];
 

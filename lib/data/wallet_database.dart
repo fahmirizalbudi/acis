@@ -1,11 +1,10 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:hugeicons/hugeicons.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../theme/app_theme.dart';
 import 'wallet_dummy_data.dart';
 
 class WalletDatabase {
@@ -18,60 +17,55 @@ class WalletDatabase {
   final bool inMemory;
   Database? _db;
 
-  static const Map<String, List<List<dynamic>>> iconRegistry = {
-    'restaurant': HugeIcons.strokeRoundedRestaurant01,
-    'coffee': HugeIcons.strokeRoundedCoffee01,
-    'pizza': HugeIcons.strokeRoundedPizza01,
-    'car': HugeIcons.strokeRoundedCar01,
-    'bus': HugeIcons.strokeRoundedBus01,
-    'train': HugeIcons.strokeRoundedTrain01,
-    'airplane': HugeIcons.strokeRoundedAirplane01,
-    'fuel': HugeIcons.strokeRoundedFuelStation,
-    'receipt': HugeIcons.strokeRoundedReceipt,
-    'flash': HugeIcons.strokeRoundedFlash,
-    'wifi': HugeIcons.strokeRoundedWifi01,
-    'phone': HugeIcons.strokeRoundedSmartPhone01,
-    'home': HugeIcons.strokeRoundedHome03,
-    'shopping_bag': HugeIcons.strokeRoundedShoppingBag01,
-    'cart': HugeIcons.strokeRoundedShoppingCart01,
-    'store': HugeIcons.strokeRoundedStore01,
-    'shirt': HugeIcons.strokeRoundedShirt01,
-    'gift': HugeIcons.strokeRoundedGift,
-    'money_receive': HugeIcons.strokeRoundedMoneyReceive01,
-    'wallet': HugeIcons.strokeRoundedWalletMinimal,
-    'piggy_bank': HugeIcons.strokeRoundedPiggyBank,
-    'bank': HugeIcons.strokeRoundedBank,
-    'coins': HugeIcons.strokeRoundedCoins01,
-    'credit_card': HugeIcons.strokeRoundedCreditCard,
-    'analytics': HugeIcons.strokeRoundedAnalytics01,
-    'briefcase': HugeIcons.strokeRoundedBriefcase01,
-    'transfer': HugeIcons.strokeRoundedArrowDataTransferHorizontal,
-    'hospital': HugeIcons.strokeRoundedHospital01,
-    'medicine': HugeIcons.strokeRoundedMedicine01,
-    'dumbbell': HugeIcons.strokeRoundedDumbbell01,
-    'book': HugeIcons.strokeRoundedBookOpen01,
-    'graduation': HugeIcons.strokeRoundedGraduationScroll,
-    'laptop': HugeIcons.strokeRoundedLaptop,
-    'game': HugeIcons.strokeRoundedGameController01,
-    'music': HugeIcons.strokeRoundedMusicNote01,
-    'film': HugeIcons.strokeRoundedFilm01,
-    'ticket': HugeIcons.strokeRoundedTicket01,
-    'camera': HugeIcons.strokeRoundedCamera01,
-    'wrench': HugeIcons.strokeRoundedWrench01,
-    'leaf': HugeIcons.strokeRoundedLeaf01,
-    'star': HugeIcons.strokeRoundedStar,
-    'dashboard': HugeIcons.strokeRoundedDashboardSquare01,
+  static const Map<String, String> legacyIconToEmoji = {
+    'restaurant': '🍽️',
+    'coffee': '☕',
+    'pizza': '🍕',
+    'car': '🚗',
+    'bus': '🚌',
+    'train': '🚆',
+    'airplane': '✈️',
+    'fuel': '⛽',
+    'receipt': '🧾',
+    'flash': '⚡',
+    'wifi': '📶',
+    'phone': '📱',
+    'home': '🏠',
+    'shopping_bag': '🛍️',
+    'cart': '🛒',
+    'store': '🏪',
+    'shirt': '👕',
+    'gift': '🎁',
+    'money_receive': '💰',
+    'wallet': '👛',
+    'piggy_bank': '🐷',
+    'bank': '🏦',
+    'coins': '🪙',
+    'credit_card': '💳',
+    'analytics': '📈',
+    'briefcase': '💼',
+    'transfer': '🔁',
+    'hospital': '🏥',
+    'medicine': '💊',
+    'dumbbell': '🏋️',
+    'book': '📚',
+    'graduation': '🎓',
+    'laptop': '💻',
+    'game': '🎮',
+    'music': '🎵',
+    'film': '🎬',
+    'ticket': '🎟️',
+    'camera': '📷',
+    'wrench': '🔧',
+    'leaf': '🌿',
+    'star': '⭐',
+    'dashboard': '📦',
   };
 
-  static String keyForIcon(List<List<dynamic>> icon) {
-    for (final entry in iconRegistry.entries) {
-      if (entry.value == icon) return entry.key;
-    }
-    return 'dashboard';
-  }
-
-  static List<List<dynamic>> iconForKey(String key) {
-    return iconRegistry[key] ?? HugeIcons.strokeRoundedDashboardSquare01;
+  static String emojiForStoredKey(String stored) {
+    final trimmed = stored.trim();
+    if (trimmed.isEmpty) return '📦';
+    return legacyIconToEmoji[trimmed] ?? trimmed;
   }
 
   Future<Database> get database async {
@@ -165,9 +159,9 @@ class WalletDatabase {
         'id': cat.id,
         'name': cat.name,
         'type': cat.type,
-        'icon_key': keyForIcon(cat.icon),
-        'bg_color': cat.bgColor.toARGB32(),
-        'fg_color': cat.fgColor.toARGB32(),
+        'icon_key': cat.emoji,
+        'bg_color': AppColors.categoryBadgeBg.toARGB32(),
+        'fg_color': AppColors.textPrimary.toARGB32(),
       });
     }
 
@@ -282,9 +276,8 @@ class WalletDatabase {
             id: row['id'] as String,
             name: row['name'] as String,
             type: row['type'] as String,
-            icon: iconForKey(row['icon_key'] as String),
-            bgColor: Color(row['bg_color'] as int),
-            fgColor: Color(row['fg_color'] as int),
+            emoji: emojiForStoredKey(row['icon_key'] as String),
+            bgColor: AppColors.categoryBadgeBg,
           ),
         )
         .toList();
@@ -296,9 +289,9 @@ class WalletDatabase {
       'id': category.id,
       'name': category.name,
       'type': category.type,
-      'icon_key': keyForIcon(category.icon),
-      'bg_color': category.bgColor.toARGB32(),
-      'fg_color': category.fgColor.toARGB32(),
+      'icon_key': category.emoji,
+      'bg_color': AppColors.categoryBadgeBg.toARGB32(),
+      'fg_color': AppColors.textPrimary.toARGB32(),
     });
   }
 
@@ -309,9 +302,9 @@ class WalletDatabase {
       {
         'name': category.name,
         'type': category.type,
-        'icon_key': keyForIcon(category.icon),
-        'bg_color': category.bgColor.toARGB32(),
-        'fg_color': category.fgColor.toARGB32(),
+        'icon_key': category.emoji,
+        'bg_color': AppColors.categoryBadgeBg.toARGB32(),
+        'fg_color': AppColors.textPrimary.toARGB32(),
       },
       where: 'id = ?',
       whereArgs: [category.id],

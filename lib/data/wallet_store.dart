@@ -392,17 +392,13 @@ class WalletStore extends ChangeNotifier {
   Future<void> addCategory({
     required String name,
     required String type,
-    required List<List<dynamic>> icon,
-    required Color bgColor,
-    required Color fgColor,
+    required String emoji,
   }) async {
     final category = CategoryData(
       id: 'cat-${DateTime.now().microsecondsSinceEpoch}',
       name: name,
       type: type,
-      icon: icon,
-      bgColor: bgColor,
-      fgColor: fgColor,
+      emoji: emoji,
     );
     await _db.insertCategory(category);
     _categories = [..._categories, category];

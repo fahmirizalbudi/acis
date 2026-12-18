@@ -9,6 +9,7 @@ class AppColors {
   static const Color bgHeaderBottom = Color(0xFFF2F6F4);
   static const Color surfaceWhite = Color(0xFFFFFFFF);
   static const Color surfaceMuted = Color(0xFFF2F3F5);
+  static const Color categoryBadgeBg = Color(0xFFE5E5EA);
   static const Color surfacePill = Color(0xFFF2F3F5);
   static const Color surfaceHover = Color(0xFFF8F9FA);
 
@@ -86,7 +87,7 @@ class AppSizes {
   static const double bottomNavHeight = 70;
   static const double scanButton = 56;
   static const double headerIcon = 20;
-  static const double listAvatar = 42;
+  static const double listAvatar = 46;
 }
 
 class AppBorders {

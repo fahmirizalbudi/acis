@@ -1155,266 +1155,16 @@ Future<void> showCategoryFormSheet({
   final nameController = TextEditingController(
     text: existingCategory?.name ?? '',
   );
+  final emojiController = TextEditingController(
+    text: existingCategory?.emoji ?? '🍽️',
+  );
   var selectedType = existingCategory?.type ?? 'Pengeluaran';
-  const iconOptions = [
-    (
-      'Makanan',
-      HugeIcons.strokeRoundedRestaurant01,
-      Color(0xFFFFF3EB),
-      Color(0xFFE66A22),
-    ),
-    (
-      'Kopi & Cafe',
-      HugeIcons.strokeRoundedCoffee01,
-      Color(0xFFFAF3EB),
-      Color(0xFF9A5B25),
-    ),
-    (
-      'Jajanan',
-      HugeIcons.strokeRoundedPizza01,
-      Color(0xFFFFF4E6),
-      Color(0xFFD97706),
-    ),
-    (
-      'Transportasi',
-      HugeIcons.strokeRoundedCar01,
-      Color(0xFFEBF3FC),
-      Color(0xFF1C6DD0),
-    ),
-    (
-      'Bus',
-      HugeIcons.strokeRoundedBus01,
-      Color(0xFFEAF4FF),
-      Color(0xFF2563EB),
-    ),
-    (
-      'Kereta',
-      HugeIcons.strokeRoundedTrain01,
-      Color(0xFFEEF2FF),
-      Color(0xFF4F46E5),
-    ),
-    (
-      'Perjalanan',
-      HugeIcons.strokeRoundedAirplane01,
-      Color(0xFFE0F2FE),
-      Color(0xFF0284C7),
-    ),
-    (
-      'Bensin',
-      HugeIcons.strokeRoundedFuelStation,
-      Color(0xFFFFF1F2),
-      Color(0xFFE11D48),
-    ),
-    (
-      'Tagihan',
-      HugeIcons.strokeRoundedReceipt,
-      AppColors.spendingBg,
-      AppColors.spendingIcon,
-    ),
-    (
-      'Listrik',
-      HugeIcons.strokeRoundedFlash,
-      Color(0xFFFFF8E1),
-      Color(0xFFD97706),
-    ),
-    (
-      'Internet',
-      HugeIcons.strokeRoundedWifi01,
-      Color(0xFFECFEFF),
-      Color(0xFF0891B2),
-    ),
-    (
-      'Pulsa',
-      HugeIcons.strokeRoundedSmartPhone01,
-      Color(0xFFF0FDFA),
-      Color(0xFF0D9488),
-    ),
-    (
-      'Rumah',
-      HugeIcons.strokeRoundedHome03,
-      Color(0xFFF5F3FF),
-      Color(0xFF7C3AED),
-    ),
-    (
-      'Belanja',
-      HugeIcons.strokeRoundedShoppingBag01,
-      AppColors.savedBg,
-      AppColors.savedIcon,
-    ),
-    (
-      'Groceries',
-      HugeIcons.strokeRoundedShoppingCart01,
-      Color(0xFFF0FDF4),
-      Color(0xFF16A34A),
-    ),
-    (
-      'Toko',
-      HugeIcons.strokeRoundedStore01,
-      Color(0xFFFFF7ED),
-      Color(0xFFEA580C),
-    ),
-    (
-      'Fashion',
-      HugeIcons.strokeRoundedShirt01,
-      Color(0xFFFDF2F8),
-      Color(0xFFDB2777),
-    ),
-    (
-      'Hadiah',
-      HugeIcons.strokeRoundedGift,
-      Color(0xFFFFF1F2),
-      Color(0xFFE11D48),
-    ),
-    (
-      'Pemasukan',
-      HugeIcons.strokeRoundedMoneyReceive01,
-      AppColors.accentOliveTint,
-      AppColors.accentOlive,
-    ),
-    (
-      'Dompet',
-      HugeIcons.strokeRoundedWalletMinimal,
-      AppColors.incomeBg,
-      AppColors.accentDarkGreen,
-    ),
-    (
-      'Tabungan',
-      HugeIcons.strokeRoundedPiggyBank,
-      Color(0xFFEAF7FB),
-      Color(0xFF0284C7),
-    ),
-    (
-      'Bank',
-      HugeIcons.strokeRoundedBank,
-      Color(0xFFEFF6FF),
-      Color(0xFF1D4ED8),
-    ),
-    (
-      'Investasi',
-      HugeIcons.strokeRoundedAnalytics01,
-      Color(0xFFECFDF5),
-      Color(0xFF059669),
-    ),
-    (
-      'Koin',
-      HugeIcons.strokeRoundedCoins01,
-      Color(0xFFFEFCE8),
-      Color(0xFFCA8A04),
-    ),
-    (
-      'Kartu',
-      HugeIcons.strokeRoundedCreditCard,
-      Color(0xFFF1F5F9),
-      Color(0xFF334155),
-    ),
-    (
-      'Kerja',
-      HugeIcons.strokeRoundedBriefcase01,
-      Color(0xFFEEF2FF),
-      Color(0xFF4338CA),
-    ),
-    (
-      'Transfer',
-      HugeIcons.strokeRoundedArrowDataTransferHorizontal,
-      Color(0xFFF3E8FF),
-      Color(0xFF7E22CE),
-    ),
-    (
-      'Kesehatan',
-      HugeIcons.strokeRoundedHospital01,
-      Color(0xFFFEF2F2),
-      Color(0xFFDC2626),
-    ),
-    (
-      'Obat',
-      HugeIcons.strokeRoundedMedicine01,
-      Color(0xFFFFF1F2),
-      Color(0xFFBE123C),
-    ),
-    (
-      'Olahraga',
-      HugeIcons.strokeRoundedDumbbell01,
-      Color(0xFFF0FDF4),
-      Color(0xFF15803D),
-    ),
-    (
-      'Edukasi',
-      HugeIcons.strokeRoundedGraduationScroll,
-      Color(0xFFEFF6FF),
-      Color(0xFF2563EB),
-    ),
-    (
-      'Buku',
-      HugeIcons.strokeRoundedBookOpen01,
-      Color(0xFFFAF5FF),
-      Color(0xFF9333EA),
-    ),
-    (
-      'Teknologi',
-      HugeIcons.strokeRoundedLaptop,
-      Color(0xFFF8FAFC),
-      Color(0xFF475569),
-    ),
-    (
-      'Game',
-      HugeIcons.strokeRoundedGameController01,
-      Color(0xFFF5F3FF),
-      Color(0xFF6D28D9),
-    ),
-    (
-      'Musik',
-      HugeIcons.strokeRoundedMusicNote01,
-      Color(0xFFFDF2F8),
-      Color(0xFFBE185D),
-    ),
-    (
-      'Film',
-      HugeIcons.strokeRoundedFilm01,
-      Color(0xFFFFF7ED),
-      Color(0xFFC2410C),
-    ),
-    (
-      'Hiburan',
-      HugeIcons.strokeRoundedTicket01,
-      Color(0xFFFEFCE8),
-      Color(0xFFA16207),
-    ),
-    (
-      'Hobi',
-      HugeIcons.strokeRoundedCamera01,
-      Color(0xFFECFEFF),
-      Color(0xFF0E7490),
-    ),
-    (
-      'Servis',
-      HugeIcons.strokeRoundedWrench01,
-      Color(0xFFF4F4F5),
-      Color(0xFF52525B),
-    ),
-    (
-      'Alam',
-      HugeIcons.strokeRoundedLeaf01,
-      Color(0xFFECFDF5),
-      Color(0xFF16A34A),
-    ),
-    (
-      'Favorit',
-      HugeIcons.strokeRoundedStar,
-      Color(0xFFFEFCE8),
-      Color(0xFFEAB308),
-    ),
-    (
-      'Umum',
-      HugeIcons.strokeRoundedDashboardSquare01,
-      Color(0xFFF2F4F3),
-      AppColors.textQuickLabel,
-    ),
+  const emojiPresets = [
+    '🍽️', '☕', '🍕', '🚗', '🚌', '🚆', '✈️', '⛽',
+    '🧾', '⚡', '📶', '📱', '🏠', '🛍️', '🛒', '👕',
+    '🎁', '💰', '🏦', '📈', '💼', '🏥', '💊', '🏋️',
+    '🎓', '📚', '💻', '🎮', '🎵', '🎬', '🔧', '📦',
   ];
-  var selectedIconIdx = existingCategory != null
-      ? iconOptions
-          .indexWhere((opt) => opt.$2 == existingCategory.icon)
-          .clamp(0, iconOptions.length - 1)
-      : 0;
   String? errorText;
 
   await showModalBottomSheet<void>(
@@ -1480,35 +1230,66 @@ Future<void> showCategoryFormSheet({
                     },
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  const Text('Pilih Ikon', style: AppTypography.itemTitle),
-                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Container(
+                        width: 50,
+                        height: 50,
+                        padding: const EdgeInsets.all(8),
+                        decoration: const BoxDecoration(
+                          color: AppColors.categoryBadgeBg,
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          emojiController.text.trim().isEmpty
+                              ? '📦'
+                              : emojiController.text.trim(),
+                          style: const TextStyle(fontSize: 22),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: _SheetInputField(
+                          controller: emojiController,
+                          label: 'Emoji Kategori',
+                          hint: 'Ketik atau pilih emoji',
+                          onChanged: (_) => setSheetState(() {}),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   Wrap(
                     spacing: AppSpacing.sm,
                     runSpacing: AppSpacing.sm,
                     children: [
-                      for (var i = 0; i < iconOptions.length; i++)
+                      for (final emoji in emojiPresets)
                         GestureDetector(
-                          onTap: () => setSheetState(() => selectedIconIdx = i),
+                          onTap: () {
+                            setSheetState(() {
+                              emojiController.text = emoji;
+                            });
+                          },
                           child: Container(
-                            width: 46,
-                            height: 46,
+                            width: 48,
+                            height: 48,
+                            padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: iconOptions[i].$3,
-                              borderRadius: BorderRadius.circular(
-                                AppRadii.iconBadge,
-                              ),
+                              color: AppColors.categoryBadgeBg,
+                              shape: BoxShape.circle,
                               border: Border.all(
-                                color: selectedIconIdx == i
+                                color: emojiController.text.trim() == emoji
                                     ? AppColors.accentOlive
                                     : Colors.transparent,
                                 width: 2,
                               ),
                             ),
                             alignment: Alignment.center,
-                            child: HugeIcon(
-                              icon: iconOptions[i].$2,
-                              size: 20,
-                              color: iconOptions[i].$4,
+                            child: Text(
+                              emoji,
+                              style: const TextStyle(fontSize: 20),
                             ),
                           ),
                         ),
@@ -1528,22 +1309,23 @@ Future<void> showCategoryFormSheet({
                     label: isEditing ? 'Simpan Perubahan' : 'Simpan Kategori',
                     onTap: () async {
                       final name = nameController.text.trim();
+                      final rawEmoji = emojiController.text.trim();
+                      final emoji = rawEmoji.isEmpty
+                          ? '📦'
+                          : rawEmoji.characters.first;
                       if (name.isEmpty) {
                         setSheetState(() {
                           errorText = 'Nama kategori tidak boleh kosong.';
                         });
                         return;
                       }
-                      final option = iconOptions[selectedIconIdx];
                       if (isEditing) {
                         await store.updateCategory(
                           CategoryData(
                             id: existingCategory.id,
                             name: name,
                             type: selectedType,
-                            icon: option.$2,
-                            bgColor: option.$3,
-                            fgColor: option.$4,
+                            emoji: emoji,
                           ),
                         );
                         if (sheetContext.mounted) {
@@ -1554,9 +1336,7 @@ Future<void> showCategoryFormSheet({
                         await store.addCategory(
                           name: name,
                           type: selectedType,
-                          icon: option.$2,
-                          bgColor: option.$3,
-                          fgColor: option.$4,
+                          emoji: emoji,
                         );
                         if (sheetContext.mounted) {
                           Navigator.of(sheetContext).pop();
@@ -1638,17 +1418,17 @@ Future<void> showTransactionDetailSheet({
             Row(
               children: [
                 Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: category.bgColor,
+                  width: 52,
+                  height: 52,
+                  padding: const EdgeInsets.all(8),
+                  decoration: const BoxDecoration(
+                    color: AppColors.categoryBadgeBg,
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
-                  child: HugeIcon(
-                    icon: category.icon,
-                    size: 22,
-                    color: category.fgColor,
+                  child: Text(
+                    category.emoji,
+                    style: const TextStyle(fontSize: 23),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),

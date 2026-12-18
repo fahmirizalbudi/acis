@@ -425,20 +425,20 @@ class _CategoryTile extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: item.bgColor,
-                  borderRadius: BorderRadius.circular(12),
+                width: AppSizes.listAvatar,
+                height: AppSizes.listAvatar,
+                padding: const EdgeInsets.all(8),
+                decoration: const BoxDecoration(
+                  color: AppColors.categoryBadgeBg,
+                  shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: HugeIcon(
-                  icon: item.icon,
-                  size: AppSizes.headerIcon,
-                  color: item.fgColor,
+                child: Text(
+                  item.emoji,
+                  style: const TextStyle(fontSize: 21),
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

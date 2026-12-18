@@ -121,12 +121,9 @@ void main() {
     expect(find.text('GoRide ke Kantor'), findsOneWidget);
     expect(find.text('-Rp 28.000'), findsOneWidget);
 
-    expect(findHugeIcon(HugeIcons.strokeRoundedRestaurant01), findsOneWidget);
-    expect(
-      findHugeIcon(HugeIcons.strokeRoundedMoneyReceive01),
-      findsNWidgets(2),
-    );
-    expect(findHugeIcon(HugeIcons.strokeRoundedCar01), findsOneWidget);
+    expect(find.text('🍽️'), findsOneWidget);
+    expect(find.text('💰'), findsOneWidget);
+    expect(find.text('🚗'), findsOneWidget);
 
     expect(find.text('Beranda'), findsOneWidget);
     expect(find.text('Transaksi'), findsOneWidget);
@@ -455,6 +452,23 @@ void main() {
     expect(find.text('Belanja'), findsOneWidget);
     expect(find.text('Gaji'), findsOneWidget);
     expect(find.text('Lainnya'), findsOneWidget);
+
+    // Add category using custom emoji picker
+    await tester.tap(find.text('Tambah'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tambah Kategori'), findsOneWidget);
+    expect(find.text('Emoji Kategori'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(0), 'Kopi');
+    await tester.tap(find.text('☕'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Simpan Kategori'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Simpan Kategori'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kopi'), findsOneWidget);
+    expect(find.text('☕'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
 
     expect(find.text('Cadangan Data'), findsOneWidget);
     expect(find.text('Cadangan Cloud & Lokal'), findsOneWidget);

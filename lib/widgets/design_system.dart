@@ -441,18 +441,18 @@ class TransactionListTile extends StatelessWidget {
                     Container(
                       width: AppSizes.listAvatar,
                       height: AppSizes.listAvatar,
-                      decoration: BoxDecoration(
-                        color: category.bgColor,
+                      padding: const EdgeInsets.all(8),
+                      decoration: const BoxDecoration(
+                        color: AppColors.categoryBadgeBg,
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
-                      child: HugeIcon(
-                        icon: category.icon,
-                        size: AppSizes.headerIcon,
-                        color: category.fgColor,
+                      child: Text(
+                        category.emoji,
+                        style: const TextStyle(fontSize: 21),
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.md),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
