@@ -108,7 +108,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: Image.asset(
-                        'assets/images/logo_2.png',
+                        'assets/images/oang_logo.png',
                         width: AppSizes.headerBarHeight,
                         height: AppSizes.headerBarHeight,
                         fit: BoxFit.cover,
@@ -121,7 +121,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Text(
-                            'Acis: Money Manager',
+                            'Oang',
                             style: AppTypography.subtitle,
                           ),
                           Text(

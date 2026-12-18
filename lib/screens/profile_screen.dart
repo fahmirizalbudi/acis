@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -112,12 +113,43 @@ class ProfileView extends StatelessWidget {
           _BackupCard(
             lastBackupText: store.lastBackupText,
             onBackupNowTap: () async {
-              await store.recordBackup();
-              onFeedback('Data berhasil dibackup ke SQLite lokal');
+              try {
+                final bytes = await store.exportBackupBytes();
+                final now = DateTime.now();
+                final stamp =
+                    '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}_${now.hour.toString().padLeft(2, '0')}${now.minute.toString().padLeft(2, '0')}';
+                final savedUri = await FilePicker.saveFile(
+                  dialogTitle: 'Pilih Folder Simpan Backup SQLite',
+                  fileName: 'oang_backup_$stamp.db',
+                  bytes: bytes,
+                );
+                if (savedUri == null) return;
+                await store.recordBackup();
+                onFeedback('Backup SQLite berhasil disimpan');
+              } catch (_) {
+                onFeedback('Gagal menyimpan file backup SQLite');
+              }
             },
             onRestoreTap: () async {
-              await store.restoreDefaultData();
-              onFeedback('Data berhasil dipulihkan');
+              try {
+                final files = await FilePicker.pickFiles(
+                  dialogTitle: 'Pilih File Backup SQLite',
+                  type: FileType.any,
+                );
+                if (files.isEmpty) return;
+                final picked = files.first;
+                final bytes = await picked.readAsBytes();
+                if (bytes.isEmpty) {
+                  onFeedback('File backup tidak dapat dibaca');
+                  return;
+                }
+                await store.restoreFromBackupBytes(bytes);
+                onFeedback('Data berhasil dipulihkan dari file SQLite');
+              } on FormatException catch (e) {
+                onFeedback(e.message);
+              } catch (_) {
+                onFeedback('Gagal memulihkan data dari file backup');
+              }
             },
           ),
         ],

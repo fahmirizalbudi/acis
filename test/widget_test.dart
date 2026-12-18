@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -42,7 +44,7 @@ void main() {
     await tester.pumpWidget(EWalletApp(store: store));
     await tester.pump();
 
-    expect(find.text('Acis: Money Manager'), findsOneWidget);
+    expect(find.text('Oang'), findsOneWidget);
     expect(find.text('Atur Profil Kamu'), findsOneWidget);
     expect(find.text('Upload Foto'), findsOneWidget);
     expect(find.text('Pilih Foto Avatar'), findsOneWidget);
@@ -221,6 +223,19 @@ void main() {
     expect(find.text('Analitik Bulanan'), findsOneWidget);
     expect(find.text('Tahun ${DateTime.now().year}'), findsOneWidget);
     expect(find.byType(RefreshIndicator), findsWidgets);
+
+    // Empty state card spans full card width matching HeroCardContainer
+    expect(find.text('Tidak ada transaksi yang sesuai filter'), findsOneWidget);
+    final analyticsSize = tester.getSize(find.text('Analitik Bulanan'));
+    expect(analyticsSize.width, greaterThan(0));
+    final emptyCardFinder = find.ancestor(
+      of: find.text('Tidak ada transaksi yang sesuai filter'),
+      matching: find.byType(Container),
+    );
+    expect(
+      tester.getSize(emptyCardFinder.first).width,
+      greaterThan(300),
+    );
 
     // Reset default active month/year filter to inspect seeded 2024/2025 history
     await tester.tap(find.bySemanticsLabel('Filter Bulan dan Tahun'));
@@ -448,19 +463,43 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Tersinkron'), findsOneWidget);
+    expect(find.text('Cadangkan Sekarang'), findsOneWidget);
+    expect(find.text('Pulihkan Data'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Cadangkan Sekarang'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Cadangkan Sekarang'));
+    // Verify SQLite export & restore round-trip preserves exact user data
+    final backupBytes = (await tester.runAsync(() => store.exportBackupBytes()))!;
+    expect(backupBytes.length, greaterThan(100));
+    await tester.runAsync(() => store.recordBackup());
     await tester.pump();
-
-    expect(
-      find.text('Terakhir dibackup: Hari ini, 10:30 WIB'),
-      findsNothing,
-    );
     expect(find.textContaining('Terakhir dibackup: Baru saja,'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
+
+    await tester.runAsync(
+      () => store.addWallet(
+        name: 'Temp Wallet',
+        accountMasked: 'Temp – 999',
+        initialBalance: 123000,
+        type: 'E-Wallet',
+        logoSlug: 'dana',
+      ),
+    );
+    expect(store.wallets.length, 7);
+
+    // Restore from the earlier backup removes Temp Wallet and restores 6 wallets
+    await tester.runAsync(() => store.restoreFromBackupBytes(backupBytes));
+    await tester.pump();
+    expect(store.wallets.length, 6);
+    expect(store.wallets.any((w) => w.name == 'Temp Wallet'), isFalse);
+
+    // Reject invalid non-SQLite file
+    Object? caughtError;
+    await tester.runAsync(() async {
+      try {
+        await store.restoreFromBackupBytes(Uint8List.fromList([1, 2, 3, 4]));
+      } catch (e) {
+        caughtError = e;
+      }
+    });
+    expect(caughtError, isA<FormatException>());
   });
 
   testWidgets('Profile renders cleanly on tablet and desktop widths', (

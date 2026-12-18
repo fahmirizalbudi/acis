@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -429,6 +432,117 @@ class WalletDatabase {
   Future<void> deleteTransaction(String txId) async {
     final db = await database;
     await db.delete('transactions', where: 'id = ?', whereArgs: [txId]);
+  }
+
+  Future<Uint8List> exportDatabaseBytes() async {
+    final db = await database;
+    if (inMemory) {
+      final tempPath = p.join(
+        Directory.systemTemp.path,
+        'acis_mem_export_${DateTime.now().microsecondsSinceEpoch}.db',
+      );
+      final tempDb = await openDatabase(
+        tempPath,
+        version: 1,
+        onCreate: (newDb, _) async => _createTables(newDb),
+      );
+      await _copyDatabaseContents(db, tempDb);
+      await tempDb.close();
+      final bytes = await File(tempPath).readAsBytes();
+      await File(tempPath).delete();
+      return bytes;
+    }
+
+    await db.rawQuery('PRAGMA wal_checkpoint(FULL)');
+    await db.close();
+    _db = null;
+    final dbPath = p.join(await getDatabasesPath(), 'acis_wallet.db');
+    final bytes = await File(dbPath).readAsBytes();
+    await database;
+    return bytes;
+  }
+
+  Future<void> restoreFromDatabaseBytes(Uint8List bytes) async {
+    const sqliteHeader = 'SQLite format 3\x00';
+    if (bytes.length < 16 ||
+        String.fromCharCodes(bytes.take(16)) != sqliteHeader) {
+      throw const FormatException('File bukan database SQLite yang valid.');
+    }
+
+    final tempPath = p.join(
+      Directory.systemTemp.path,
+      'acis_restore_check_${DateTime.now().microsecondsSinceEpoch}.db',
+    );
+    await File(tempPath).writeAsBytes(bytes, flush: true);
+
+    try {
+      final checkDb = await openReadOnlyDatabase(tempPath);
+      try {
+        final tables = await checkDb.rawQuery(
+          "SELECT name FROM sqlite_master WHERE type='table'",
+        );
+        final tableNames = tables.map((r) => r['name'] as String).toSet();
+        const requiredTables = {
+          'user_profile',
+          'categories',
+          'wallets',
+          'transactions',
+        };
+        if (!tableNames.containsAll(requiredTables)) {
+          throw const FormatException(
+            'Struktur file SQLite tidak sesuai dengan backup Oang.',
+          );
+        }
+
+        if (inMemory) {
+          final currentDb = await database;
+          await _copyDatabaseContents(checkDb, currentDb);
+          return;
+        }
+      } finally {
+        await checkDb.close();
+      }
+
+      if (_db != null) {
+        await _db!.close();
+        _db = null;
+      }
+      final dbPath = p.join(await getDatabasesPath(), 'acis_wallet.db');
+      for (final suffix in ['', '-wal', '-shm']) {
+        final f = File('$dbPath$suffix');
+        if (await f.exists()) {
+          await f.delete();
+        }
+      }
+      await File(dbPath).writeAsBytes(bytes, flush: true);
+      await database;
+    } finally {
+      final tempFile = File(tempPath);
+      if (await tempFile.exists()) {
+        await tempFile.delete();
+      }
+    }
+  }
+
+  Future<void> _copyDatabaseContents(Database source, Database target) async {
+    await target.delete('transactions');
+    await target.delete('wallets');
+    await target.delete('categories');
+    await target.delete('user_profile');
+
+    final batch = target.batch();
+    for (final table in const [
+      'user_profile',
+      'categories',
+      'wallets',
+      'transactions',
+    ]) {
+      final rows = await source.query(table);
+      for (final row in rows) {
+        batch.insert(table, row);
+      }
+    }
+    await batch.commit(noResult: true);
   }
 
   Future<void> resetToSeedData() async {

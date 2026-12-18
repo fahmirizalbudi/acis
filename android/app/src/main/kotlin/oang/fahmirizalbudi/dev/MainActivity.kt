@@ -1,4 +1,4 @@
-package acis.fahmirizalbudi.dev
+package oang.fahmirizalbudi.dev
 
 import io.flutter.embedding.android.FlutterActivity
 

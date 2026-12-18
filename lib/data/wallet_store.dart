@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'wallet_database.dart';
@@ -436,6 +438,13 @@ class WalletStore extends ChangeNotifier {
     await _db.updateLastBackup(text);
     _lastBackupText = text;
     notifyListeners();
+  }
+
+  Future<Uint8List> exportBackupBytes() => _db.exportDatabaseBytes();
+
+  Future<void> restoreFromBackupBytes(Uint8List bytes) async {
+    await _db.restoreFromDatabaseBytes(bytes);
+    await reloadFromDatabase();
   }
 
   Future<void> restoreDefaultData() async {

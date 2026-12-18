@@ -53,7 +53,7 @@ class _EWalletAppState extends State<EWalletApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Acis: Money Manager',
+      title: 'Oang',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       home: AnimatedBuilder(

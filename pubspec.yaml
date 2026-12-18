@@ -42,6 +42,7 @@ dependencies:
   sqflite: ^2.4.6
   path: ^1.9.1
   image_picker: ^1.2.4
+  file_picker: ^13.6.1
 
 dev_dependencies:
   flutter_test:
@@ -67,7 +68,7 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/images/logo_2.png
+    - assets/images/oang_logo.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:
