@@ -108,7 +108,7 @@ class WalletBottomNav extends StatelessWidget {
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Color(0x59A4D64E),
+                            color: Color(0x3D003780),
                             blurRadius: 16,
                             offset: Offset(0, 6),
                           ),

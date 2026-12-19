@@ -1,16 +1,20 @@
 import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/debt_models.dart';
 import '../data/wallet_dummy_data.dart';
 import '../data/wallet_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/balance_card.dart';
 import '../widgets/custom_marks.dart';
+import '../widgets/debt_summary_card.dart';
 import '../widgets/design_system.dart';
 import '../widgets/quick_access_section.dart';
 import '../widgets/recent_transactions_section.dart';
+import '../widgets/streak_card.dart';
 import '../widgets/wallet_bottom_nav.dart';
 import '../widgets/wallet_sheets.dart';
+import 'debt_receivables_screen.dart';
 import 'profile_screen.dart';
 import 'transaction_screen.dart';
 import 'wallet_screen.dart';
@@ -274,6 +278,40 @@ class _DashboardScreenState extends State<DashboardScreen> {
       onItemTap: _handleQuickAccess,
     );
 
+    final streakCard = StreakCard(
+      store: _store,
+      screenWidth: screenWidth,
+      onTap: () => showStreakDetailSheet(
+        context: context,
+        store: _store,
+      ),
+    );
+
+    final debtCard = DebtSummaryCard(
+      store: _store,
+      screenWidth: screenWidth,
+      onDebtTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => DebtReceivablesScreen(
+              store: _store,
+              type: DebtType.debt,
+            ),
+          ),
+        );
+      },
+      onReceivableTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => DebtReceivablesScreen(
+              store: _store,
+              type: DebtType.receivable,
+            ),
+          ),
+        );
+      },
+    );
+
     final recentTx = RecentTransactionsSection(
       store: _store,
       screenWidth: screenWidth,
@@ -300,6 +338,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ],
           ),
           const SizedBox(height: AppSpacing.xxl),
+          streakCard,
+          const SizedBox(height: AppSpacing.xxl),
+          debtCard,
+          const SizedBox(height: AppSpacing.xxl),
           recentTx,
         ],
       );
@@ -308,6 +350,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           balanceCard,
+          const SizedBox(height: AppSpacing.xxl),
+          streakCard,
+          const SizedBox(height: AppSpacing.xxl),
+          debtCard,
           const SizedBox(height: AppSpacing.xxl),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,6 +372,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           balanceCard,
           const SizedBox(height: AppSpacing.xxl),
           quickAccess,
+          const SizedBox(height: AppSpacing.xxl),
+          streakCard,
+          const SizedBox(height: AppSpacing.xxl),
+          debtCard,
           const SizedBox(height: AppSpacing.xxl),
           recentTx,
         ],

@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../theme/app_theme.dart';
+import 'debt_models.dart';
 import 'wallet_dummy_data.dart';
 
 class WalletDatabase {
@@ -80,9 +81,17 @@ class WalletDatabase {
         : p.join(await getDatabasesPath(), 'acis_wallet.db');
     return openDatabase(
       dbPath,
-      version: 1,
+      version: 3,
       onCreate: (db, version) async {
         await _createTables(db);
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await _createStreakTables(db);
+        }
+        if (oldVersion < 3) {
+          await _createDebtTables(db);
+        }
       },
     );
   }
@@ -136,6 +145,49 @@ class WalletDatabase {
         month INTEGER NOT NULL,
         year INTEGER NOT NULL,
         created_at INTEGER NOT NULL
+      )
+    ''');
+
+    await _createStreakTables(db);
+    await _createDebtTables(db);
+  }
+
+  Future<void> _createDebtTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS debt_records (
+        id TEXT PRIMARY KEY,
+        type TEXT NOT NULL,
+        person_name TEXT NOT NULL,
+        original_amount INTEGER NOT NULL,
+        note TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        due_date INTEGER
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS debt_payments (
+        id TEXT PRIMARY KEY,
+        record_id TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        note TEXT NOT NULL,
+        paid_at INTEGER NOT NULL
+      )
+    ''');
+  }
+
+  Future<void> _createStreakTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS streak_days (
+        date_key TEXT PRIMARY KEY
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS streak_meta (
+        id INTEGER PRIMARY KEY,
+        longest_streak INTEGER NOT NULL,
+        unlocked_milestones TEXT NOT NULL
       )
     ''');
   }
@@ -508,7 +560,9 @@ class WalletDatabase {
         }
       }
       await File(dbPath).writeAsBytes(bytes, flush: true);
-      await database;
+      final restoredDb = await database;
+      await _createStreakTables(restoredDb);
+      await _createDebtTables(restoredDb);
     } finally {
       final tempFile = File(tempPath);
       if (await tempFile.exists()) {
@@ -518,10 +572,22 @@ class WalletDatabase {
   }
 
   Future<void> _copyDatabaseContents(Database source, Database target) async {
+    await _createStreakTables(target);
+    await _createDebtTables(target);
+    await target.delete('debt_payments');
+    await target.delete('debt_records');
+    await target.delete('streak_days');
+    await target.delete('streak_meta');
     await target.delete('transactions');
     await target.delete('wallets');
     await target.delete('categories');
     await target.delete('user_profile');
+
+    final sourceTables = (await source.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type='table'",
+    ))
+        .map((r) => r['name'] as String)
+        .toSet();
 
     final batch = target.batch();
     for (final table in const [
@@ -529,7 +595,12 @@ class WalletDatabase {
       'categories',
       'wallets',
       'transactions',
+      'streak_days',
+      'streak_meta',
+      'debt_records',
+      'debt_payments',
     ]) {
+      if (!sourceTables.contains(table)) continue;
       final rows = await source.query(table);
       for (final row in rows) {
         batch.insert(table, row);
@@ -538,8 +609,157 @@ class WalletDatabase {
     await batch.commit(noResult: true);
   }
 
+  Future<Set<String>> loadStreakDays() async {
+    final db = await database;
+    final rows = await db.query('streak_days');
+    return rows.map((r) => r['date_key'] as String).toSet();
+  }
+
+  Future<void> insertStreakDay(String dateKey) async {
+    final db = await database;
+    await db.insert(
+      'streak_days',
+      {'date_key': dateKey},
+      conflictAlgorithm: ConflictAlgorithm.ignore,
+    );
+  }
+
+  Future<(int longestStreak, Set<int> unlockedMilestones)>
+      loadStreakMeta() async {
+    final db = await database;
+    final rows = await db.query('streak_meta', where: 'id = 1', limit: 1);
+    if (rows.isEmpty) return (0, <int>{});
+    final row = rows.first;
+    final longest = row['longest_streak'] as int? ?? 0;
+    final raw = (row['unlocked_milestones'] as String? ?? '').trim();
+    final unlocked = raw.isEmpty
+        ? <int>{}
+        : raw
+            .split(',')
+            .map((e) => int.tryParse(e.trim()))
+            .whereType<int>()
+            .toSet();
+    return (longest, unlocked);
+  }
+
+  Future<void> saveStreakMeta({
+    required int longestStreak,
+    required Set<int> unlockedMilestones,
+  }) async {
+    final db = await database;
+    final sorted = unlockedMilestones.toList()..sort();
+    await db.insert(
+      'streak_meta',
+      {
+        'id': 1,
+        'longest_streak': longestStreak,
+        'unlocked_milestones': sorted.join(','),
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<List<DebtRecordData>> loadDebtRecords() async {
+    final db = await database;
+    final recordRows = await db.query(
+      'debt_records',
+      orderBy: 'created_at DESC',
+    );
+    final paymentRows = await db.query(
+      'debt_payments',
+      orderBy: 'paid_at DESC',
+    );
+
+    final paymentsByRecord = <String, List<DebtPaymentData>>{};
+    for (final row in paymentRows) {
+      final recordId = row['record_id'] as String;
+      paymentsByRecord.putIfAbsent(recordId, () => []).add(
+            DebtPaymentData(
+              id: row['id'] as String,
+              recordId: recordId,
+              amount: row['amount'] as int,
+              note: row['note'] as String,
+              paidAtMs: row['paid_at'] as int,
+            ),
+          );
+    }
+
+    return recordRows.map((row) {
+      final id = row['id'] as String;
+      final typeStr = row['type'] as String;
+      return DebtRecordData(
+        id: id,
+        type: typeStr == 'receivable' ? DebtType.receivable : DebtType.debt,
+        personName: row['person_name'] as String,
+        originalAmount: row['original_amount'] as int,
+        note: row['note'] as String,
+        createdAtMs: row['created_at'] as int,
+        dueDateMs: row['due_date'] as int?,
+        payments: paymentsByRecord[id] ?? const [],
+      );
+    }).toList();
+  }
+
+  Future<void> insertDebtRecord(DebtRecordData record) async {
+    final db = await database;
+    await db.insert('debt_records', {
+      'id': record.id,
+      'type': record.type == DebtType.receivable ? 'receivable' : 'debt',
+      'person_name': record.personName,
+      'original_amount': record.originalAmount,
+      'note': record.note,
+      'created_at': record.createdAtMs,
+      'due_date': record.dueDateMs,
+    });
+  }
+
+  Future<void> updateDebtRecord(DebtRecordData record) async {
+    final db = await database;
+    await db.update(
+      'debt_records',
+      {
+        'type': record.type == DebtType.receivable ? 'receivable' : 'debt',
+        'person_name': record.personName,
+        'original_amount': record.originalAmount,
+        'note': record.note,
+        'due_date': record.dueDateMs,
+      },
+      where: 'id = ?',
+      whereArgs: [record.id],
+    );
+  }
+
+  Future<void> deleteDebtRecord(String recordId) async {
+    final db = await database;
+    await db.delete(
+      'debt_payments',
+      where: 'record_id = ?',
+      whereArgs: [recordId],
+    );
+    await db.delete(
+      'debt_records',
+      where: 'id = ?',
+      whereArgs: [recordId],
+    );
+  }
+
+  Future<void> insertDebtPayment(DebtPaymentData payment) async {
+    final db = await database;
+    await db.insert('debt_payments', {
+      'id': payment.id,
+      'record_id': payment.recordId,
+      'amount': payment.amount,
+      'note': payment.note,
+      'paid_at': payment.paidAtMs,
+    });
+  }
+
   Future<void> resetToSeedData() async {
     final db = await database;
+    await db.delete('debt_payments');
+    await db.delete('debt_records');
+    await db.delete('streak_days');
+    await db.delete('streak_meta');
     await db.delete('transactions');
     await db.delete('wallets');
     await db.delete('categories');

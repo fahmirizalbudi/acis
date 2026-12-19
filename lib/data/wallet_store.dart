@@ -2,12 +2,30 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'debt_models.dart';
 import 'wallet_database.dart';
 import 'wallet_dummy_data.dart';
+
+class StreakMilestone {
+  const StreakMilestone({required this.days, required this.title});
+
+  final int days;
+  final String title;
+}
 
 class WalletStore extends ChangeNotifier {
   WalletStore({WalletDatabase? database})
       : _db = database ?? WalletDatabase.instance;
+
+  static const List<StreakMilestone> streakMilestones = [
+    StreakMilestone(days: 3, title: 'Getting Started'),
+    StreakMilestone(days: 7, title: 'One Week Strong'),
+    StreakMilestone(days: 14, title: 'Consistent Saver'),
+    StreakMilestone(days: 30, title: 'Financial Discipline'),
+    StreakMilestone(days: 60, title: 'Money Master'),
+    StreakMilestone(days: 100, title: 'Financial Legend'),
+    StreakMilestone(days: 365, title: 'Year of Discipline'),
+  ];
 
   final WalletDatabase _db;
 
@@ -23,6 +41,10 @@ class WalletStore extends ChangeNotifier {
   List<CategoryData> _categories = [];
   List<ConnectedWalletData> _wallets = [];
   List<WalletTransactionData> _transactions = [];
+  List<DebtRecordData> _debtRecords = [];
+  Set<String> _streakDays = {};
+  int _longestStreak = 0;
+  Set<int> _unlockedMilestones = {};
   bool _isInitialized = false;
 
   bool get hasProfile => _hasProfile;
@@ -33,7 +55,72 @@ class WalletStore extends ChangeNotifier {
   List<ConnectedWalletData> get wallets => List.unmodifiable(_wallets);
   List<WalletTransactionData> get transactions =>
       List.unmodifiable(_transactions);
+  List<DebtRecordData> get debtRecords => List.unmodifiable(_debtRecords);
+  int get totalOutstandingDebt => _debtRecords
+      .where((r) => r.type == DebtType.debt)
+      .fold(0, (sum, r) => sum + r.remainingAmount);
+  int get totalOutstandingReceivables => _debtRecords
+      .where((r) => r.type == DebtType.receivable)
+      .fold(0, (sum, r) => sum + r.remainingAmount);
+  int get activeDebtCount => _debtRecords
+      .where((r) => r.type == DebtType.debt && r.remainingAmount > 0)
+      .length;
+  int get activeReceivableCount => _debtRecords
+      .where((r) => r.type == DebtType.receivable && r.remainingAmount > 0)
+      .length;
+  Set<String> get streakDays => Set.unmodifiable(_streakDays);
+  int get totalActiveDays => _streakDays.length;
+  Set<int> get unlockedMilestones => Set.unmodifiable(_unlockedMilestones);
   bool get isInitialized => _isInitialized;
+
+  static String dateKeyFor(DateTime date) {
+    final local = date.toLocal();
+    final y = local.year.toString().padLeft(4, '0');
+    final m = local.month.toString().padLeft(2, '0');
+    final d = local.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  bool get hasStreakActivityToday => _streakDays.contains(dateKeyFor(DateTime.now()));
+
+  int get currentStreak {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    DateTime cursor;
+    if (_streakDays.contains(dateKeyFor(today))) {
+      cursor = today;
+    } else if (_streakDays.contains(dateKeyFor(yesterday))) {
+      cursor = yesterday;
+    } else {
+      return 0;
+    }
+    var count = 0;
+    while (_streakDays.contains(dateKeyFor(cursor))) {
+      count++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    return count;
+  }
+
+  int get longestStreak =>
+      _longestStreak > currentStreak ? _longestStreak : currentStreak;
+
+  List<({String label, bool isActive, bool isToday})> get weeklyStreakOverview {
+    const dayLabels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final monday = today.subtract(Duration(days: today.weekday - 1));
+    return List.generate(7, (index) {
+      final day = monday.add(Duration(days: index));
+      final key = dateKeyFor(day);
+      return (
+        label: dayLabels[index],
+        isActive: _streakDays.contains(key),
+        isToday: day == today,
+      );
+    });
+  }
 
   int get availableMainBalance => totalCombinedBalance;
 
@@ -110,6 +197,11 @@ class WalletStore extends ChangeNotifier {
     _categories = await _db.loadCategories();
     _wallets = await _db.loadWallets();
     _transactions = await _db.loadTransactions();
+    _debtRecords = await _db.loadDebtRecords();
+    _streakDays = await _db.loadStreakDays();
+    final meta = await _db.loadStreakMeta();
+    _longestStreak = meta.$1;
+    _unlockedMilestones = meta.$2;
     notifyListeners();
   }
 
@@ -205,7 +297,70 @@ class WalletStore extends ChangeNotifier {
     }
 
     _transactions = [tx, ..._transactions];
+    await _recordStreakForDate(now);
     notifyListeners();
+  }
+
+  Future<void> recordStreakActivityForDate(DateTime date) async {
+    await _recordStreakForDate(date);
+    notifyListeners();
+  }
+
+  Future<void> _recordStreakForDate(DateTime date) async {
+    final key = dateKeyFor(date);
+    if (!_streakDays.contains(key)) {
+      await _db.insertStreakDay(key);
+      _streakDays = {..._streakDays, key};
+    }
+
+    final maxRun = _computeMaxConsecutiveRun(_streakDays);
+    if (maxRun > _longestStreak) {
+      _longestStreak = maxRun;
+    }
+
+    final updatedUnlocked = {..._unlockedMilestones};
+    for (final milestone in streakMilestones) {
+      if (_longestStreak >= milestone.days) {
+        updatedUnlocked.add(milestone.days);
+      }
+    }
+    _unlockedMilestones = updatedUnlocked;
+    await _db.saveStreakMeta(
+      longestStreak: _longestStreak,
+      unlockedMilestones: _unlockedMilestones,
+    );
+  }
+
+  int _computeMaxConsecutiveRun(Set<String> keys) {
+    if (keys.isEmpty) return 0;
+    final parsed = keys
+        .map((k) {
+          final parts = k.split('-');
+          if (parts.length != 3) return null;
+          final y = int.tryParse(parts[0]);
+          final m = int.tryParse(parts[1]);
+          final d = int.tryParse(parts[2]);
+          if (y == null || m == null || d == null) return null;
+          return DateTime(y, m, d);
+        })
+        .whereType<DateTime>()
+        .toList()
+      ..sort();
+    if (parsed.isEmpty) return 0;
+
+    var maxRun = 1;
+    var currentRun = 1;
+    for (var i = 1; i < parsed.length; i++) {
+      final prev = parsed[i - 1];
+      final curr = parsed[i];
+      if (curr.difference(prev).inDays == 1) {
+        currentRun++;
+        if (currentRun > maxRun) maxRun = currentRun;
+      } else if (curr != prev) {
+        currentRun = 1;
+      }
+    }
+    return maxRun;
   }
 
   Future<void> deleteTransaction(String txId) async {
@@ -441,6 +596,72 @@ class WalletStore extends ChangeNotifier {
   Future<void> restoreFromBackupBytes(Uint8List bytes) async {
     await _db.restoreFromDatabaseBytes(bytes);
     await reloadFromDatabase();
+  }
+
+  Future<void> addDebtRecord({
+    required DebtType type,
+    required String personName,
+    required int originalAmount,
+    String note = '',
+    DateTime? dueDate,
+  }) async {
+    final now = DateTime.now();
+    final record = DebtRecordData(
+      id: 'debt-${now.microsecondsSinceEpoch}',
+      type: type,
+      personName: personName.trim(),
+      originalAmount: originalAmount,
+      note: note.trim(),
+      createdAtMs: now.millisecondsSinceEpoch,
+      dueDateMs: dueDate?.millisecondsSinceEpoch,
+    );
+    await _db.insertDebtRecord(record);
+    _debtRecords = [record, ..._debtRecords];
+    notifyListeners();
+  }
+
+  Future<void> updateDebtRecord(DebtRecordData updated) async {
+    await _db.updateDebtRecord(updated);
+    final idx = _debtRecords.indexWhere((r) => r.id == updated.id);
+    if (idx != -1) {
+      _debtRecords[idx] = updated;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteDebtRecord(String recordId) async {
+    await _db.deleteDebtRecord(recordId);
+    _debtRecords = _debtRecords.where((r) => r.id != recordId).toList();
+    notifyListeners();
+  }
+
+  Future<bool> recordDebtPayment({
+    required String recordId,
+    required int amount,
+    String note = '',
+  }) async {
+    final idx = _debtRecords.indexWhere((r) => r.id == recordId);
+    if (idx == -1) return false;
+    final record = _debtRecords[idx];
+    if (amount <= 0 ||
+        record.remainingAmount == 0 ||
+        amount > record.remainingAmount) {
+      return false;
+    }
+    final now = DateTime.now();
+    final payment = DebtPaymentData(
+      id: 'pay-${now.microsecondsSinceEpoch}',
+      recordId: recordId,
+      amount: amount,
+      note: note.trim(),
+      paidAtMs: now.millisecondsSinceEpoch,
+    );
+    await _db.insertDebtPayment(payment);
+    _debtRecords[idx] = record.copyWith(
+      payments: [payment, ...record.payments],
+    );
+    notifyListeners();
+    return true;
   }
 
   Future<void> restoreDefaultData() async {

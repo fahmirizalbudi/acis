@@ -5,13 +5,13 @@ class AppColors {
 
   static const Color bgOuter = Color(0xFFEBEBF0);
   static const Color bgApp = Color(0xFFF5F6F8);
-  static const Color bgHeaderTop = Color(0xFFECF2EE);
-  static const Color bgHeaderBottom = Color(0xFFF2F6F4);
+  static const Color bgHeaderTop = Color(0xFFEAF0F8);
+  static const Color bgHeaderBottom = Color(0xFFF0F4FA);
   static const Color surfaceWhite = Color(0xFFFFFFFF);
   static const Color surfaceMuted = Color(0xFFF2F3F5);
   static const Color categoryBadgeBg = Color(0xFFE5E5EA);
   static const Color surfacePill = Color(0xFFF2F3F5);
-  static const Color surfaceHover = Color(0xFFF8F9FA);
+  static const Color surfaceHover = Color(0xFFF5F7FB);
 
   static const Color textPrimary = Color(0xFF1C1C1E);
   static const Color textSecondary = Color(0xFF636366);
@@ -21,13 +21,13 @@ class AppColors {
   static const Color textNavInactive = Color(0xFF8E8E93);
   static const Color iconSecondary = Color(0xFF48484A);
 
-  static const Color accentOlive = Color(0xFF5D7334);
-  static const Color accentOliveHover = Color(0xFF4F622C);
-  static const Color accentOliveTint = Color(0xFFEEF4E6);
-  static const Color accentDarkGreen = Color(0xFF165134);
-  static const Color accentDarkGreenTint = Color(0xFFEEF6F1);
-  static const Color accentLime = Color(0xFFC4F078);
-  static const Color scanIconDark = Color(0xFF162211);
+  static const Color accentOlive = Color(0xFF003780);
+  static const Color accentOliveHover = Color(0xFF002B66);
+  static const Color accentOliveTint = Color(0xFFE8F0FA);
+  static const Color accentDarkGreen = Color(0xFF003780);
+  static const Color accentDarkGreenTint = Color(0xFFE8F0FA);
+  static const Color accentLime = Color(0xFFD6E6FF);
+  static const Color scanIconDark = Color(0xFF002454);
 
   static const Color amountRed = Color(0xFFD94141);
   static const Color notifDotRed = Color(0xFFE04848);
@@ -43,7 +43,7 @@ class AppColors {
   static const Color borderCard = Color(0xFFEAECEF);
   static const Color borderSubtle = Color(0xFFECEEF0);
   static const Color borderInput = Color(0xFFE5E7EB);
-  static const Color avatarFallbackBg = Color(0xFF1D5C57);
+  static const Color avatarFallbackBg = Color(0xFF003780);
 }
 
 class AppSpacing {

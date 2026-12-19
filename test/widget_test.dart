@@ -6,9 +6,12 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'package:acis/data/debt_models.dart';
 import 'package:acis/data/wallet_database.dart';
 import 'package:acis/data/wallet_store.dart';
 import 'package:acis/main.dart';
+import 'package:acis/widgets/design_system.dart';
+import 'package:acis/widgets/quick_access_section.dart';
 
 Finder findHugeIcon(List<List<dynamic>> iconData) {
   return find.byWidgetPredicate(
@@ -157,7 +160,10 @@ void main() {
     expect(headerTopAfter, equals(headerTopBefore));
 
     // Quick access 'Anggaran' shows Android-style Coming Soon toast
-    await tester.tap(findHugeIcon(HugeIcons.strokeRoundedPiggyBank));
+    final anggaranBtn = findHugeIcon(HugeIcons.strokeRoundedPiggyBank);
+    await tester.ensureVisible(anggaranBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(anggaranBtn);
     await tester.pump();
     expect(find.text('Coming Soon'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
@@ -548,7 +554,13 @@ void main() {
     await tester.pump();
 
     // 1. Add Pengeluaran via Akses Cepat (tap button, not label)
-    await tester.tap(findHugeIcon(HugeIcons.strokeRoundedArrowUpRight01));
+    final expenseBtn = find.descendant(
+      of: find.byType(QuickAccessSection),
+      matching: findHugeIcon(HugeIcons.strokeRoundedArrowUpRight01),
+    );
+    await tester.ensureVisible(expenseBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(expenseBtn);
     await tester.pumpAndSettle();
     expect(find.text('Catat Pengeluaran'), findsOneWidget);
 
@@ -561,7 +573,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Beli Buku Flutter'), findsOneWidget);
-    await tester.tap(findHugeIcon(HugeIcons.strokeRoundedEye));
+    final eyeBtn = findHugeIcon(HugeIcons.strokeRoundedEye);
+    await tester.ensureVisible(eyeBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(eyeBtn);
     await tester.pumpAndSettle();
     expect(find.text('24.150.000'), findsOneWidget);
 
@@ -611,5 +626,200 @@ void main() {
     expect(find.text('DANA'), findsNothing);
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('Streak feature tracks daily activity, milestones, and details', (
+    WidgetTester tester,
+  ) async {
+    final store = await createTestStore();
+    await tester.pumpWidget(EWalletApp(store: store));
+    await tester.pump();
+
+    // Opening the app does not increment streak
+    expect(find.text('Streak Harian'), findsOneWidget);
+    expect(find.text('0 Hari'), findsOneWidget);
+    expect(find.text('Belum Catat'), findsOneWidget);
+    expect(find.text('Terpanjang: 0 Hari'), findsOneWidget);
+
+    // Record first transaction today -> streak becomes 1
+    await tester.runAsync(
+      () => store.addTransaction(
+        title: 'Sarapan',
+        categoryId: 'makanan',
+        walletId: 'w-cash',
+        amount: 15000,
+        isIncome: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('1 Hari'), findsOneWidget);
+    expect(find.text('Sudah Catat'), findsOneWidget);
+    expect(find.text('Terpanjang: 1 Hari'), findsOneWidget);
+
+    // Second transaction same day still counts as 1 streak day
+    await tester.runAsync(
+      () => store.addTransaction(
+        title: 'Kopi Sore',
+        categoryId: 'makanan',
+        walletId: 'w-cash',
+        amount: 20000,
+        isIncome: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(store.currentStreak, 1);
+
+    // Simulate consecutive previous 2 days -> 3-day streak unlocks Getting Started
+    final now = DateTime.now();
+    await tester.runAsync(() async {
+      await store.recordStreakActivityForDate(
+        now.subtract(const Duration(days: 1)),
+      );
+      await store.recordStreakActivityForDate(
+        now.subtract(const Duration(days: 2)),
+      );
+    });
+    await tester.pumpAndSettle();
+    expect(store.currentStreak, 3);
+    expect(store.longestStreak, 3);
+    expect(store.unlockedMilestones.contains(3), isTrue);
+
+    // Open Streak Detail sheet
+    await tester.ensureVisible(find.text('Lihat Detail'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lihat Detail'));
+    await tester.pumpAndSettle();
+    expect(find.text('Detail Streak'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Pencapaian Streak'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Pencapaian Streak'), findsOneWidget);
+    expect(find.text('Getting Started'), findsOneWidget);
+    expect(find.text('Tercapai'), findsOneWidget);
+    expect(find.text('One Week Strong'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Debt & Receivables tracks records, partial payments, and isolates balance',
+      (WidgetTester tester) async {
+    final store = await createTestStore();
+    final initialBalance = store.availableMainBalance;
+    final initialTxCount = store.transactions.length;
+
+    await tester.pumpWidget(EWalletApp(store: store));
+    await tester.pump();
+
+    // Open separated Hutang screen from Home card
+    await tester.ensureVisible(find.text('Hutang'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hutang'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WalletBackdropPage), findsWidgets);
+    expect(find.text('Hutang'), findsOneWidget);
+    expect(find.text('Belum ada catatan hutang'), findsOneWidget);
+
+    // Add Debt (Rp 1.000.000) and Receivable (Rp 500.000, overdue)
+    await tester.runAsync(() async {
+      await store.addDebtRecord(
+        type: DebtType.debt,
+        personName: 'Budi Santoso',
+        originalAmount: 1000000,
+        note: 'Pinjaman modal',
+      );
+      await store.addDebtRecord(
+        type: DebtType.receivable,
+        personName: 'Siti Aminah',
+        originalAmount: 500000,
+        dueDate: DateTime.now().subtract(const Duration(days: 2)),
+      );
+    });
+    await tester.pumpAndSettle();
+
+    // Balance & transactions remain completely untouched
+    expect(store.availableMainBalance, initialBalance);
+    expect(store.transactions.length, initialTxCount);
+    expect(store.totalOutstandingDebt, 1000000);
+    expect(store.totalOutstandingReceivables, 500000);
+    expect(find.text('Budi Santoso'), findsOneWidget);
+    expect(find.text('Siti Aminah'), findsNothing);
+    expect(find.text('Belum Bayar'), findsWidgets);
+
+    // Partial payment (Rp 400.000) on Budi Santoso
+    final budi =
+        store.debtRecords.firstWhere((r) => r.personName == 'Budi Santoso');
+    await tester.runAsync(() async {
+      final invalidZero = await store.recordDebtPayment(
+        recordId: budi.id,
+        amount: 0,
+      );
+      expect(invalidZero, isFalse);
+
+      final invalidOver = await store.recordDebtPayment(
+        recordId: budi.id,
+        amount: 2000000,
+      );
+      expect(invalidOver, isFalse);
+
+      final ok = await store.recordDebtPayment(
+        recordId: budi.id,
+        amount: 400000,
+        note: 'Cicilan 1',
+      );
+      expect(ok, isTrue);
+    });
+    await tester.pumpAndSettle();
+
+    expect(store.totalOutstandingDebt, 600000);
+    expect(store.availableMainBalance, initialBalance);
+    expect(store.transactions.length, initialTxCount);
+    expect(find.text('Sisa: Rp 600.000'), findsOneWidget);
+    expect(find.text('Sebagian'), findsWidgets);
+
+    // Filter status via header filter button
+    await tester.tap(find.bySemanticsLabel('Filter Status'));
+    await tester.pumpAndSettle();
+    expect(find.text('Filter Status Hutang'), findsOneWidget);
+    await tester.tap(find.text('Lunas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Budi Santoso'), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Filter Status'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Semua Status'));
+    await tester.pumpAndSettle();
+    expect(find.text('Budi Santoso'), findsOneWidget);
+
+    // Open Budi detail sheet and mark paid
+    await tester.tap(find.text('Budi Santoso'));
+    await tester.pumpAndSettle();
+    expect(find.text('Riwayat Pembayaran'), findsOneWidget);
+    expect(find.text('Cicilan 1'), findsOneWidget);
+    await tester.tap(find.text('Tandai Lunas'));
+    await tester.pumpAndSettle();
+    expect(store.totalOutstandingDebt, 0);
+    expect(find.text('Sisa Tagihan'), findsOneWidget);
+
+    // Reject additional payment after fully paid
+    final paidResult = await tester.runAsync(
+      () => store.recordDebtPayment(recordId: budi.id, amount: 10000),
+    );
+    expect(paidResult, isFalse);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    // Close detail sheet and navigate back to Home, then open Piutang
+    Navigator.of(tester.element(find.text('Sisa Tagihan'))).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Kembali'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Piutang'));
+    await tester.pumpAndSettle();
+    expect(find.text('Piutang'), findsOneWidget);
+    expect(find.text('Siti Aminah'), findsOneWidget);
+    expect(find.text('Jatuh Tempo'), findsWidgets);
   });
 }

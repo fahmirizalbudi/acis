@@ -484,11 +484,7 @@ class TransactionListTile extends StatelessWidget {
                 children: [
                   Text(
                     item.formattedAmount,
-                    style: AppTypography.itemAmount.copyWith(
-                      color: item.isIncome
-                          ? AppColors.textPrimary
-                          : AppColors.amountRed,
-                    ),
+                    style: AppTypography.itemAmount,
                   ),
                   const SizedBox(height: 3),
                   Text(item.status, style: AppTypography.caption),

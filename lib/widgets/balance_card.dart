@@ -173,7 +173,7 @@ class _StatItem extends StatelessWidget {
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.itemAmount.copyWith(fontSize: 13),
+                style: AppTypography.itemAmount,
               ),
             ],
           ),
